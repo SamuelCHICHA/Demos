@@ -26,33 +26,46 @@ think, but they do not bind any public body.
 | Language   | TypeScript                                    |
 | Web app    | Next.js (App Router), installable as a PWA    |
 | Styling    | Tailwind CSS                                  |
-| Database   | PostgreSQL with Drizzle ORM (coming soon)     |
+| Database   | PostgreSQL 18 with Drizzle ORM                |
 | Login      | Better Auth with email and phone codes (soon) |
 | Code style | ESLint and Prettier                           |
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org) 24 or later and
-[pnpm](https://pnpm.io).
+You need [Node.js](https://nodejs.org) 24 or later, [pnpm](https://pnpm.io)
+and [Docker](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 pnpm install
+cp .env.example .env
+pnpm db:up
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
 Then open <http://localhost:3000>.
 
+The local database runs in Docker on port 5433, so it does not clash with
+another PostgreSQL on the default port. Its data is kept between restarts.
+
 ## Useful commands
 
-| Command          | What it does                                     |
-| ---------------- | ------------------------------------------------ |
-| `pnpm dev`       | Starts the development server                    |
-| `pnpm build`     | Builds the app for production                    |
-| `pnpm lint`      | Checks the code with ESLint                      |
-| `pnpm test`      | Runs the tests with Vitest                       |
-| `pnpm typecheck` | Checks the TypeScript types                      |
-| `pnpm format`    | Formats every file with Prettier                 |
-| `pnpm check`     | Runs lint, type, format checks and tests at once |
+| Command            | What it does                                     |
+| ------------------ | ------------------------------------------------ |
+| `pnpm dev`         | Starts the development server                    |
+| `pnpm build`       | Builds the app for production                    |
+| `pnpm lint`        | Checks the code with ESLint                      |
+| `pnpm test`        | Runs the tests with Vitest                       |
+| `pnpm typecheck`   | Checks the TypeScript types                      |
+| `pnpm format`      | Formats every file with Prettier                 |
+| `pnpm db:up`       | Starts the local database in Docker              |
+| `pnpm db:down`     | Stops the local database (data is kept)          |
+| `pnpm db:generate` | Creates a migration after a schema change        |
+| `pnpm db:migrate`  | Applies pending migrations                       |
+| `pnpm db:seed`     | Fills the database with the data it needs        |
+| `pnpm db:studio`   | Opens Drizzle Studio to browse the data          |
+| `pnpm check`       | Runs lint, type, format checks and tests at once |
 
 ## Contributing
 
