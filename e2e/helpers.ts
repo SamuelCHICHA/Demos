@@ -79,3 +79,45 @@ export async function signUpWithPhone(page: Page, email: string) {
   await page.getByRole("button", { name: "Confirmer le numéro" }).click();
   await expect(page).toHaveURL(/\/compte\/profil$/);
 }
+
+/** Checks the page in dark mode, then in light mode. */
+export async function expectNoAccessibilityProblemsInBothThemes(page: Page) {
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectNoAccessibilityProblems(page);
+  }
+}
+
+/**
+ * On the profile page, searches for `search` and picks the commune whose
+ * suggestion matches `option`, which must come first in the list.
+ */
+export async function chooseCommune(
+  page: Page,
+  search: string,
+  option: RegExp,
+) {
+  const commune = page.getByRole("combobox", {
+    name: "Commune où vous habitez",
+  });
+  // Text typed before the page has fully loaded isn't searched for, so try
+  // again until the suggestions for the whole search show up.
+  await expect(async () => {
+    await commune.fill("");
+    await commune.pressSequentially(search);
+    await expect(page.getByRole("option").first()).toHaveAccessibleName(
+      option,
+      { timeout: 2_000 },
+    );
+  }).toPass();
+  // The keyboard works the same on every screen size in tests; see
+  // profile.spec.ts for why the phone project can't tap the list.
+  await commune.press("ArrowDown");
+  await commune.press("Enter");
+  await page.getByRole("button", { name: "Enregistrer la commune" }).click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Votre commune est enregistrée." }),
+  ).toBeVisible();
+}

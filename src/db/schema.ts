@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+  check,
   customType,
   index,
   integer,
@@ -9,6 +11,8 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
+
+import { PROPOSAL_CATEGORIES } from "../lib/proposal-categories";
 
 import { user } from "./auth-schema";
 
@@ -89,3 +93,63 @@ export const homeAreas = pgTable("home_areas", {
   /** When the commune was last chosen, to limit how often it changes. */
   chosenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/** What a proposal is about (see PROPOSAL_CATEGORIES). */
+export const proposalCategory = pgEnum(
+  "proposal_category",
+  PROPOSAL_CATEGORIES,
+);
+
+/**
+ * Where a proposal is in its life: a private draft, then the stages of the
+ * plan (framing, building, final vote, result).
+ */
+export const proposalStatus = pgEnum("proposal_status", [
+  "draft",
+  "framing",
+  "building",
+  "voting",
+  "result",
+]);
+
+/** A citizen's proposal, at the level and area where it belongs. */
+export const proposals = pgTable(
+  "proposals",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    authorId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** One of the author's home areas, at the level the proposal is for. */
+    areaId: integer()
+      .notNull()
+      .references(() => areas.id),
+    category: proposalCategory().notNull(),
+    status: proposalStatus().notNull().default("draft"),
+    title: text().notNull(),
+    /** What the proposal is for, in a few sentences. */
+    purpose: text().notNull(),
+    /** The full text, which citizens will build on line by line. */
+    body: text().notNull(),
+    /**
+     * How long it runs once published, chosen by the author (7 to 90 days).
+     * The end date is set from it on publication.
+     */
+    durationDays: smallint().notNull(),
+    publishedAt: timestamp({ withTimezone: true }),
+    endsAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("proposals_author").on(table.authorId, table.status),
+    index("proposals_area").on(table.areaId, table.status),
+    check(
+      "proposals_duration_days",
+      sql`${table.durationDays} between 7 and 90`,
+    ),
+  ],
+);

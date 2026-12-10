@@ -43,6 +43,13 @@
       "when": 1796937294531,
       "tag": "0005_home_areas",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796940291712,
+      "tag": "0006_proposals",
+      "breakpoints": true
     }
   ]
 }

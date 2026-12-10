@@ -37,6 +37,12 @@ async function AccountDetails() {
       >
         {t("editProfile")}
       </Link>
+      <Link
+        href="/propositions/brouillons"
+        className="self-start font-medium underline underline-offset-4"
+      >
+        {t("drafts")}
+      </Link>
       {session.user.phoneNumberVerified && session.user.phoneNumber ? (
         <p>
           {t("phoneVerified", { phone: formatPhone(session.user.phoneNumber) })}

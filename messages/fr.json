@@ -62,7 +62,8 @@
     "editProfile": "Modifier mon profil",
     "displayName": "Nom affiché : {name}",
     "commune": "Commune : {name}",
-    "communeMissing": "Choisissez votre commune pour savoir où vous pourrez voter."
+    "communeMissing": "Choisissez votre commune pour savoir où vous pourrez voter.",
+    "drafts": "Mes brouillons de propositions"
   },
   "PhonePage": {
     "title": "Confirmer votre numéro de téléphone",
@@ -128,6 +129,114 @@
         "tooSoon": "Vous avez changé de commune il y a moins de 3 mois. Vous pourrez en changer à partir du {date}.",
         "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
       }
+    }
+  },
+  "DraftsPage": {
+    "title": "Mes brouillons",
+    "loading": "Chargement…",
+    "intro": "Vos brouillons ne sont visibles que par vous. Prenez le temps de les relire avant de les publier.",
+    "new": "Écrire une nouvelle proposition",
+    "empty": "Vous n’avez pas encore de brouillon.",
+    "saved": "Votre brouillon est enregistré.",
+    "updated": "Modifié le {date}",
+    "level": "{name} ({level})"
+  },
+  "DraftForm": {
+    "newTitle": "Nouvelle proposition",
+    "editTitle": "Modifier le brouillon",
+    "loading": "Chargement…",
+    "intro": "Présentez votre idée et à quoi elle sert. Elle reste un brouillon, visible uniquement par vous, jusqu’à ce que vous la publiiez.",
+    "licence": "Une fois publiée, votre proposition sera sous licence CC BY-SA 4.0 : chacun pourra la reprendre et l’améliorer en vous citant.",
+    "required": "Tous les champs sont obligatoires.",
+    "title": {
+      "label": "Titre",
+      "hint": "Une phrase courte qui dit ce que vous proposez. Entre 10 et 120 caractères."
+    },
+    "purpose": {
+      "label": "Objectif",
+      "hint": "À quoi sert votre proposition, en quelques phrases. Entre 30 et 600 caractères."
+    },
+    "body": {
+      "label": "Texte complet",
+      "hint": "Ce que vous proposez précisément. Les autres citoyens pourront l’enrichir ligne par ligne. Entre 100 et 20 000 caractères."
+    },
+    "area": {
+      "legend": "Niveau",
+      "hint": "Choisissez le plus petit niveau qui concerne toutes les personnes touchées par votre proposition. Un banc dans un parc concerne la commune, un traité sur le climat concerne le monde.",
+      "option": "{name} ({level})"
+    },
+    "category": {
+      "label": "Thème",
+      "choose": "Choisissez un thème"
+    },
+    "durationDays": {
+      "label": "Durée en jours",
+      "hint": "Combien de temps votre proposition restera ouverte aux soutiens, aux contributions et au vote une fois publiée. Entre 7 et 90 jours."
+    },
+    "save": "Enregistrer le brouillon",
+    "back": "Retour à mes brouillons",
+    "levels": {
+      "world": "monde",
+      "continent": "continent",
+      "country": "pays",
+      "region": "région",
+      "department": "département",
+      "commune": "commune"
+    },
+    "categories": {
+      "environment": "Environnement et climat",
+      "mobility": "Transports et mobilité",
+      "housing": "Logement et urbanisme",
+      "health": "Santé",
+      "education": "Éducation et jeunesse",
+      "culture": "Culture et sport",
+      "economy": "Économie et emploi",
+      "solidarity": "Solidarité et action sociale",
+      "safety": "Sécurité et justice",
+      "democracy": "Démocratie et institutions",
+      "publicServices": "Services publics",
+      "other": "Autre"
+    },
+    "needs": {
+      "phone": "Confirmez votre numéro de téléphone pour pouvoir écrire une proposition.",
+      "phoneLink": "Confirmer mon numéro de téléphone",
+      "commune": "Choisissez votre commune pour pouvoir écrire une proposition : elle décide à quels niveaux vous pouvez proposer.",
+      "communeLink": "Choisir ma commune"
+    },
+    "errors": {
+      "summary": "Le brouillon n’est pas enregistré. Corrigez les champs signalés.",
+      "title": {
+        "missing": "Écrivez un titre.",
+        "tooShort": "Le titre doit faire au moins 10 caractères.",
+        "tooLong": "Le titre doit faire au plus 120 caractères."
+      },
+      "purpose": {
+        "missing": "Écrivez l’objectif.",
+        "tooShort": "L’objectif doit faire au moins 30 caractères.",
+        "tooLong": "L’objectif doit faire au plus 600 caractères."
+      },
+      "body": {
+        "missing": "Écrivez le texte complet.",
+        "tooShort": "Le texte complet doit faire au moins 100 caractères.",
+        "tooLong": "Le texte complet doit faire au plus 20 000 caractères."
+      },
+      "area": {
+        "missing": "Choisissez un niveau.",
+        "invalid": "Choisissez un des niveaux proposés."
+      },
+      "category": {
+        "missing": "Choisissez un thème.",
+        "invalid": "Choisissez un des thèmes proposés."
+      },
+      "durationDays": {
+        "missing": "Indiquez une durée.",
+        "invalid": "Indiquez un nombre entier de jours.",
+        "tooShort": "La durée doit être d’au moins 7 jours.",
+        "tooLong": "La durée doit être d’au plus 90 jours."
+      },
+      "notYourArea": "Vous ne pouvez proposer qu’aux niveaux où vous habitez. Choisissez un des niveaux proposés.",
+      "tooMany": "Vous avez enregistré beaucoup de brouillons en peu de temps. Réessayez dans une heure.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
     }
   }
 }
