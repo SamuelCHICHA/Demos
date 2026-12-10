@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   { name: "home", path: "/" },
   { name: "rules", path: "/regles" },
+  { name: "sign-in", path: "/connexion" },
   { name: "not found", path: "/cette-page-n-existe-pas" },
 ];
 

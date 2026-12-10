@@ -22,6 +22,13 @@
       "when": 1796917254640,
       "tag": "0002_areas",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796919706192,
+      "tag": "0003_auth",
+      "breakpoints": true
     }
   ]
 }

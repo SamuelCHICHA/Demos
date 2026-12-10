@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
+
+import { AccountLink } from "./account-link";
 
 import { NavLink } from "./nav-link";
 
@@ -23,6 +26,15 @@ export function SiteHeader() {
             </li>
             <li>
               <NavLink href="/regles">{t("nav.rules")}</NavLink>
+            </li>
+            <li>
+              <Suspense
+                fallback={
+                  <span className="inline-flex min-h-11 items-center" />
+                }
+              >
+                <AccountLink />
+              </Suspense>
             </li>
           </ul>
         </nav>

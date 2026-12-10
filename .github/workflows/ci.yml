@@ -32,8 +32,18 @@ jobs:
           --health-interval 2s
           --health-timeout 5s
           --health-retries 15
+      mail:
+        image: axllent/mailpit:v1.34.1
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgres://demos:demos@localhost:5432/demos
+      # Throwaway values for the test run only, never used in production.
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      BETTER_AUTH_URL: http://localhost:3100
+      SMTP_URL: smtp://localhost:1025
+      MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@v7
 

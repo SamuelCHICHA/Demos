@@ -20,6 +20,7 @@ export default defineConfig({
     command: `pnpm start --port ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
+    env: { BETTER_AUTH_URL: `http://localhost:${port}` },
     timeout: 60_000,
   },
 });

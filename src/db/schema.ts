@@ -10,6 +10,8 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
+export * from "./auth-schema";
+
 /** A PostgreSQL `ltree` path, such as `world.europe.fr.r11.d75.c75056`. */
 const ltree = customType<{ data: string }>({
   dataType: () => "ltree",

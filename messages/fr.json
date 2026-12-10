@@ -5,7 +5,9 @@
     "primaryNavigation": "Navigation principale",
     "nav": {
       "home": "Accueil",
-      "rules": "Règles de la communauté"
+      "rules": "Règles de la communauté",
+      "signIn": "Se connecter",
+      "account": "Mon compte"
     },
     "footer": {
       "pilot": "Pilote à Paris. Les votes sont consultatifs et secrets.",
@@ -27,5 +29,32 @@
     "title": "Page introuvable",
     "description": "Cette page n’existe pas ou a été déplacée.",
     "backHome": "Retour à l’accueil"
+  },
+  "SignInPage": {
+    "title": "Se connecter",
+    "intro": "Pas de mot de passe sur Demos : indiquez votre adresse e-mail et nous vous enverrons un code. Si vous n’avez pas encore de compte, il sera créé automatiquement.",
+    "emailLabel": "Adresse e-mail",
+    "emailHint": "Par exemple : camille@exemple.fr",
+    "sendCode": "Recevoir un code",
+    "codeSent": "Nous avons envoyé un code à 6 chiffres à {email}. Il est valable 10 minutes.",
+    "codeLabel": "Code reçu par e-mail",
+    "codeHint": "6 chiffres. Pensez à vérifier vos courriers indésirables.",
+    "signIn": "Se connecter",
+    "resendCode": "Renvoyer un code",
+    "changeEmail": "Changer d’adresse",
+    "errors": {
+      "invalidEmail": "Saisissez une adresse e-mail valide, par exemple camille@exemple.fr.",
+      "invalidCode": "Ce code est incorrect. Vérifiez les 6 chiffres et réessayez.",
+      "expired": "Ce code a expiré. Demandez-en un nouveau.",
+      "tooManyAttempts": "Trop d’essais avec ce code. Demandez-en un nouveau.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants.",
+      "tooManyCodes": "Trop de codes demandés. Patientez quelques minutes avant de réessayer."
+    }
+  },
+  "AccountPage": {
+    "title": "Mon compte",
+    "loading": "Chargement…",
+    "signedInAs": "Adresse e-mail du compte : {email}",
+    "signOut": "Se déconnecter"
   }
 }
