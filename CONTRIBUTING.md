@@ -17,7 +17,18 @@ By taking part, you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
    [pnpm](https://pnpm.io).
 2. Fork and clone the repository.
 3. Install the dependencies with `pnpm install`.
-4. Start the app with `pnpm dev`.
+4. Copy `.env.example` to `.env`.
+5. Start the database and prepare it: `pnpm db:up`, `pnpm db:migrate`,
+   then `pnpm db:seed`.
+6. Start the app with `pnpm dev`.
+
+## Changing the database
+
+1. Edit the tables in `src/db/schema.ts`.
+2. Run `pnpm db:generate` to create a migration in `drizzle/`, and read the
+   SQL it produced.
+3. Run `pnpm db:migrate` to apply it, and commit the schema and migration
+   together. Never edit a migration that has already been merged.
 
 ## Making a change
 

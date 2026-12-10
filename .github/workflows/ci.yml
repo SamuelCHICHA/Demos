@@ -18,6 +18,22 @@ jobs:
     name: Lint, types, format, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      database:
+        image: postgres:18.6-alpine3.23
+        env:
+          POSTGRES_USER: demos
+          POSTGRES_PASSWORD: demos
+          POSTGRES_DB: demos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U demos -d demos"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgres://demos:demos@localhost:5432/demos
     steps:
       - uses: actions/checkout@v7
 
@@ -39,6 +55,9 @@ jobs:
 
       - name: Check formatting
         run: pnpm format:check
+
+      - name: Apply database migrations
+        run: pnpm db:migrate
 
       - name: Run tests
         run: pnpm test
