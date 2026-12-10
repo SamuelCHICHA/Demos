@@ -124,3 +124,27 @@ export async function chooseCommune(
       .filter({ hasText: "Votre commune est enregistrée." }),
   ).toBeVisible();
 }
+
+/** On the new proposal page, fills in a complete draft and saves it. */
+export async function writeDraft(
+  page: Page,
+  { title, level }: { title: string; level: string },
+) {
+  await page.goto("/proposals/new");
+  await page.getByLabel("Titre").fill(title);
+  await page
+    .getByLabel("Objectif")
+    .fill("Permettre à tout le monde de boire gratuitement pendant l’été.");
+  await page
+    .getByLabel("Texte complet")
+    .fill(
+      "Installer au moins une fontaine à eau potable dans chaque parc et jardin public, en commençant par les quartiers où il fait le plus chaud l’été.\n\nEntretenir les fontaines toute l’année.",
+    );
+  await page.getByRole("group", { name: "Niveau" }).getByLabel(level).check();
+  await page.getByLabel("Thème").selectOption("Environnement et climat");
+  await page.getByLabel("Durée en jours").fill("21");
+  await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Votre brouillon est enregistré.",
+  );
+}

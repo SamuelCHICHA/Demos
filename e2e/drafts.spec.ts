@@ -70,7 +70,12 @@ test("a citizen writes a draft, then edits it", async ({ page }, testInfo) => {
   await expect(draft).toContainText("Île-de-France (région)");
   await expectNoAccessibilityProblemsInBothThemes(page);
 
-  await draft.getByRole("link").click();
+  await draft
+    .getByRole("link", {
+      name: "Des fontaines à eau dans chaque parc",
+      exact: true,
+    })
+    .click();
   await expect(page).toHaveTitle("Modifier le brouillon · Demos");
   await expect(page.getByLabel("Titre")).toHaveValue(
     "Des fontaines à eau dans chaque parc",

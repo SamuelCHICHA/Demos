@@ -7,7 +7,8 @@
       "home": "Accueil",
       "rules": "Règles de la communauté",
       "signIn": "Se connecter",
-      "account": "Mon compte"
+      "account": "Mon compte",
+      "proposals": "Propositions"
     },
     "footer": {
       "pilot": "Pilote à Paris. Les votes sont consultatifs et secrets.",
@@ -139,7 +140,8 @@
     "empty": "Vous n’avez pas encore de brouillon.",
     "saved": "Votre brouillon est enregistré.",
     "updated": "Modifié le {date}",
-    "level": "{name} ({level})"
+    "level": "{name} ({level})",
+    "preview": "Relire et publier"
   },
   "DraftForm": {
     "newTitle": "Nouvelle proposition",
@@ -238,5 +240,66 @@
       "tooMany": "Vous avez enregistré beaucoup de brouillons en peu de temps. Réessayez dans une heure.",
       "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
     }
+  },
+  "ProposalPage": {
+    "loading": "Chargement…",
+    "previewTitle": "Aperçu de votre brouillon",
+    "draftNotice": "Ceci est un aperçu : votre brouillon n’est visible que par vous. Voici comment il apparaîtra une fois publié.",
+    "edit": "Modifier le brouillon",
+    "purpose": "Objectif",
+    "body": "Texte complet",
+    "details": "En bref",
+    "level": "Niveau",
+    "category": "Thème",
+    "stage": "Étape",
+    "author": "Proposée par",
+    "anonymousAuthor": "Un citoyen ou une citoyenne",
+    "publishedAt": "Publiée le",
+    "endsAt": "Se termine le",
+    "duration": "Durée une fois publiée",
+    "durationDays": "{days} jours",
+    "licence": "Texte sous licence CC BY-SA 4.0.",
+    "stages": {
+      "draft": "Brouillon",
+      "framing": "Cadrage",
+      "building": "Co-écriture",
+      "voting": "Vote final",
+      "result": "Résultat"
+    },
+    "publish": {
+      "title": "Publier",
+      "intro": "Une fois publiée, votre proposition sera visible par tout le monde et restera ouverte pendant {days} jours. Vous ne pourrez plus la modifier : les autres citoyens pourront l’enrichir ligne par ligne.",
+      "confirm": "J’ai relu ma proposition et je comprends que je ne pourrai plus la modifier.",
+      "submit": "Publier la proposition",
+      "errors": {
+        "notConfirmed": "Cochez la case pour confirmer que vous avez relu votre proposition.",
+        "notYourArea": "Vous n’habitez plus dans le territoire choisi. Modifiez le niveau du brouillon avant de le publier.",
+        "notFound": "Ce brouillon n’existe plus ou a déjà été publié.",
+        "tooMany": "Vous avez publié beaucoup de propositions en peu de temps. Réessayez demain.",
+        "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+      }
+    }
+  },
+  "FeedPage": {
+    "title": "Propositions",
+    "intro": "Les propositions des citoyens, à chaque niveau. Elles ne sont jamais classées selon leur popularité.",
+    "loading": "Chargement…",
+    "filtersTitle": "Chercher des propositions",
+    "search": "Mots à chercher",
+    "searchHint": "Dans le titre et l’objectif.",
+    "area": "Niveau",
+    "category": "Thème",
+    "anyCategory": "Tous les thèmes",
+    "stage": "Étape",
+    "anyStage": "Toutes les étapes",
+    "sort": "Ordre",
+    "sortEndsAt": "Se terminent bientôt d’abord",
+    "sortNewest": "Les plus récentes d’abord",
+    "submit": "Afficher les propositions",
+    "results": "{count, plural, =0 {Aucune proposition} one {# proposition} other {# propositions}} pour {area}",
+    "empty": "Aucune proposition ne correspond. Essayez un autre niveau ou d’autres mots.",
+    "endsAt": "Se termine le {date}",
+    "write": "Écrire une proposition",
+    "visitorAreas": "Vous voyez les niveaux de Paris, la ville pilote. Choisissez votre commune dans votre profil pour voir les vôtres."
   }
 }

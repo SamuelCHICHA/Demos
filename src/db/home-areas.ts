@@ -151,3 +151,14 @@ export async function setHomeArea(
     nextChangeAt: nextChangeDate(current.chosenAt),
   };
 }
+
+/** A commune and every area above it, from the world down. */
+export async function getAreaChain(communeCode: string) {
+  return db
+    .select({ level: areas.level, code: areas.code, name: areas.name })
+    .from(areas)
+    .where(
+      sql`${areas.path} @> (select path from ${areas} where level = 'commune' and code = ${communeCode})`,
+    )
+    .orderBy(sql`nlevel(${areas.path})`);
+}

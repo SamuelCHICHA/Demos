@@ -57,6 +57,13 @@ async function Drafts({
               >
                 {draft.title}
               </Link>
+              <Link
+                href={`/proposals/${draft.id}`}
+                className="self-start underline underline-offset-4"
+              >
+                {t("preview")}
+                <span className="sr-only"> : {draft.title}</span>
+              </Link>
               <p className="text-muted text-sm">
                 {draft.areaLevel === "world"
                   ? draft.areaName

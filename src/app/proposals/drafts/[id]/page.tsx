@@ -24,7 +24,18 @@ async function EditDraft({ params }: { params: Promise<{ id: string }> }) {
   const draft = await getDraft(author.userId, Number(id));
   if (!draft) notFound();
 
-  return <DraftForm areas={author.areas} draft={draft} />;
+  const tDrafts = await getTranslations("DraftsPage");
+  return (
+    <>
+      <Link
+        href={`/proposals/${draft.id}`}
+        className="self-start font-medium underline underline-offset-4"
+      >
+        {tDrafts("preview")}
+      </Link>
+      <DraftForm areas={author.areas} draft={draft} />
+    </>
+  );
 }
 
 export default async function EditDraftPage({

@@ -136,6 +136,8 @@ export const proposals = pgTable(
      * The end date is set from it on publication.
      */
     durationDays: smallint().notNull(),
+    /** Title and purpose in search form (see toSearchText), set on publication. */
+    searchText: text().notNull().default(""),
     publishedAt: timestamp({ withTimezone: true }),
     endsAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -146,7 +148,7 @@ export const proposals = pgTable(
   },
   (table) => [
     index("proposals_author").on(table.authorId, table.status),
-    index("proposals_area").on(table.areaId, table.status),
+    index("proposals_area").on(table.areaId, table.status, table.endsAt),
     check(
       "proposals_duration_days",
       sql`${table.durationDays} between 7 and 90`,
