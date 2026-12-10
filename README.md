@@ -49,6 +49,10 @@ Then open <http://localhost:3000>.
 The local database runs in Docker on port 5433, so it does not clash with
 another PostgreSQL on the default port. Its data is kept between restarts.
 
+`pnpm db:seed` loads the community rulebook and the areas tree: the world,
+Europe, France, and its 18 régions, 101 départements and 34,875 communes, from
+INSEE's [Code officiel géographique 2026](data/cog-2026/README.md).
+
 ## Useful commands
 
 | Command            | What it does                                     |

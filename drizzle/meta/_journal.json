@@ -8,6 +8,20 @@
       "when": 1796916250211,
       "tag": "0000_rulebook",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796917251720,
+      "tag": "0001_enable_ltree",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796917254640,
+      "tag": "0002_areas",
+      "breakpoints": true
     }
   ]
 }
