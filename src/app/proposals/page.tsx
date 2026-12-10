@@ -73,7 +73,8 @@ async function Feed({ searchParams }: { searchParams: SearchParams }) {
     PROPOSAL_CATEGORIES,
   );
   const stage = pick<ProposalStage>(first(params.stage), PROPOSAL_STAGES);
-  const sort = first(params.sort) === "newest" ? "newest" : "endsAt";
+  const sort =
+    pick(first(params.sort), ["cosigners", "newest"] as const) ?? "endsAt";
   const search = first(params.q).slice(0, 100);
 
   const [proposals, counts] = await Promise.all([
@@ -194,6 +195,7 @@ async function Feed({ searchParams }: { searchParams: SearchParams }) {
                 className={fieldClass}
               >
                 <option value="endsAt">{t("sortEndsAt")}</option>
+                <option value="cosigners">{t("sortCosigners")}</option>
                 <option value="newest">{t("sortNewest")}</option>
               </select>
             </div>
@@ -236,6 +238,8 @@ async function Feed({ searchParams }: { searchParams: SearchParams }) {
                   {tForm(`categories.${proposal.category}`)}
                   {" · "}
                   {tProposal(`stages.${proposal.status}`)}
+                  {" · "}
+                  {t("cosigners", { count: proposal.cosigners })}
                   {proposal.endsAt && (
                     <>
                       {" · "}

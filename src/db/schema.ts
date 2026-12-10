@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  primaryKey,
   customType,
   index,
   integer,
@@ -139,6 +140,8 @@ export const proposals = pgTable(
     /** Title and purpose in search form (see toSearchText), set on publication. */
     searchText: text().notNull().default(""),
     publishedAt: timestamp({ withTimezone: true }),
+    /** When it reached its co-signing threshold; it stays qualified after. */
+    qualifiedAt: timestamp({ withTimezone: true }),
     endsAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
@@ -153,5 +156,26 @@ export const proposals = pgTable(
       "proposals_duration_days",
       sql`${table.durationDays} between 7 and 90`,
     ),
+  ],
+);
+
+/**
+ * Who co-signed which proposal, to qualify it. Only the count is shown:
+ * co-signers are not listed publicly.
+ */
+export const proposalCosigners = pgTable(
+  "proposal_cosigners",
+  {
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.proposalId, table.userId] }),
+    index("proposal_cosigners_user").on(table.userId),
   ],
 );

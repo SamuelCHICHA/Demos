@@ -134,3 +134,72 @@ test("a draft stays private to its author", async ({
   );
   await visitorContext.close();
 });
+
+test("people of the area co-sign a proposal, and can change their mind", async ({
+  page,
+  browser,
+}, testInfo) => {
+  await signUpWithPhone(page, uniqueEmail(testInfo));
+  await chooseCommune(page, "Paris", /^Paris Paris/);
+  const title = `Un composteur dans chaque cour d’école ${testInfo.project.name}`;
+  await writeDraft(page, { title, level: "Paris (commune)" });
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: title })
+    .getByRole("link", { name: /^Relire et publier/ })
+    .click();
+  await page.getByLabel("J’ai relu ma proposition et je comprends").check();
+  await page.getByRole("button", { name: "Publier la proposition" }).click();
+  await expect(page.getByText("Ceci est un aperçu")).toBeHidden();
+  const proposalUrl = page.url();
+
+  const support = page.getByRole("region", { name: "Soutiens" });
+  await expect(support).toContainText("Aucun soutien sur 25 nécessaires");
+  await expect(support).toContainText("Vous avez écrit cette proposition");
+
+  // A visitor is asked to sign in.
+  const visitorContext = await browser.newContext();
+  const visitor = await visitorContext.newPage();
+  await visitor.goto(proposalUrl);
+  await expect(
+    visitor
+      .getByRole("region", { name: "Soutiens" })
+      .getByRole("link", { name: "Se connecter" }),
+  ).toBeVisible();
+  await visitorContext.close();
+
+  // Another Parisian co-signs, then withdraws.
+  const neighbourContext = await browser.newContext();
+  const neighbour = await neighbourContext.newPage();
+  await signUpWithPhone(neighbour, `voisin.${uniqueEmail(testInfo)}`);
+  await chooseCommune(neighbour, "Paris", /^Paris Paris/);
+  await neighbour.goto(proposalUrl);
+  const neighbourSupport = neighbour.getByRole("region", { name: "Soutiens" });
+  await expectNoAccessibilityProblemsInBothThemes(neighbour);
+
+  await neighbourSupport
+    .getByRole("button", { name: "Soutenir cette proposition" })
+    .click();
+  await expect(neighbourSupport.getByRole("status")).toHaveText(
+    "Votre soutien est enregistré.",
+  );
+  await expect(neighbourSupport).toContainText("1 soutien sur 25 nécessaires");
+  await expect(neighbourSupport.getByRole("progressbar")).toHaveAttribute(
+    "value",
+    "1",
+  );
+
+  await neighbourSupport
+    .getByRole("button", { name: "Retirer mon soutien" })
+    .click();
+  await expect(neighbourSupport.getByRole("status")).toHaveText(
+    "Votre soutien est retiré.",
+  );
+  await expect(neighbourSupport).toContainText("Aucun soutien sur 25");
+  await expect(
+    neighbourSupport.getByRole("button", {
+      name: "Soutenir cette proposition",
+    }),
+  ).toBeVisible();
+  await neighbourContext.close();
+});
