@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { Suspense } from "react";
 
-import Link from "next/link";
-
 import { Button } from "@/components/ui/button";
+import { getHomeArea } from "@/db/home-areas";
 import { formatPhone } from "@/lib/phone";
 import { getSession } from "@/lib/session";
 
@@ -19,11 +19,24 @@ export async function generateMetadata(): Promise<Metadata> {
 async function AccountDetails() {
   const session = await getSession();
   if (!session) redirect("/connexion");
-  const t = await getTranslations("AccountPage");
+  const [t, home] = await Promise.all([
+    getTranslations("AccountPage"),
+    getHomeArea(session.user.id),
+  ]);
 
   return (
     <>
       <p>{t("signedInAs", { email: session.user.email })}</p>
+      {session.user.name && (
+        <p>{t("displayName", { name: session.user.name })}</p>
+      )}
+      <p>{home ? t("commune", { name: home.name }) : t("communeMissing")}</p>
+      <Link
+        href="/compte/profil"
+        className="self-start font-medium underline underline-offset-4"
+      >
+        {t("editProfile")}
+      </Link>
       {session.user.phoneNumberVerified && session.user.phoneNumber ? (
         <p>
           {t("phoneVerified", { phone: formatPhone(session.user.phoneNumber) })}

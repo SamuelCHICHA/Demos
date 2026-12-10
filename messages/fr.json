@@ -58,7 +58,11 @@
     "signOut": "Se déconnecter",
     "phoneVerified": "Numéro de téléphone confirmé : {phone}",
     "phoneMissing": "Confirmez votre numéro de téléphone pour pouvoir commenter, soutenir des propositions et voter.",
-    "verifyPhone": "Confirmer mon numéro de téléphone"
+    "verifyPhone": "Confirmer mon numéro de téléphone",
+    "editProfile": "Modifier mon profil",
+    "displayName": "Nom affiché : {name}",
+    "commune": "Commune : {name}",
+    "communeMissing": "Choisissez votre commune pour savoir où vous pourrez voter."
   },
   "PhonePage": {
     "title": "Confirmer votre numéro de téléphone",
@@ -81,6 +85,49 @@
       "tooManyCodes": "Trop de codes demandés. Patientez avant de réessayer, ou écrivez-nous si le SMS n’arrive pas.",
       "numberTaken": "Ce numéro est déjà lié à un autre compte Demos. Chaque numéro ne peut servir qu’à un seul compte.",
       "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    }
+  },
+  "ProfilePage": {
+    "title": "Mon profil",
+    "loading": "Chargement…",
+    "name": {
+      "title": "Nom affiché",
+      "label": "Nom ou pseudonyme",
+      "hint": "Il apparaîtra à côté de vos propositions et commentaires, jamais à côté de vos votes. Entre 2 et 50 caractères.",
+      "save": "Enregistrer le nom",
+      "saved": "Votre nom affiché est enregistré.",
+      "errors": {
+        "tooShort": "Le nom doit faire au moins 2 caractères.",
+        "tooLong": "Le nom doit faire au plus 50 caractères.",
+        "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+      }
+    },
+    "commune": {
+      "title": "Ma commune",
+      "intro": "Votre commune décide où vous pouvez voter : votre commune, mais aussi votre département, votre région, la France, l’Europe et le monde.",
+      "label": "Commune où vous habitez",
+      "hint": "Tapez au moins 2 lettres puis choisissez dans la liste. Vous pourrez en changer une fois tous les 3 mois.",
+      "lockedUntil": "Vous pourrez changer de commune à partir du {date}.",
+      "department": "{name} ({code})",
+      "loading": "Recherche…",
+      "noResults": "Aucune commune ne correspond.",
+      "save": "Enregistrer la commune",
+      "saved": "Votre commune est enregistrée.",
+      "levelsTitle": "Vous votez à ces niveaux",
+      "levels": {
+        "world": "monde",
+        "continent": "continent",
+        "country": "pays",
+        "region": "région",
+        "department": "département",
+        "commune": "commune"
+      },
+      "errors": {
+        "missing": "Choisissez votre commune dans la liste.",
+        "unknownCommune": "Choisissez votre commune dans la liste.",
+        "tooSoon": "Vous avez changé de commune il y a moins de 3 mois. Vous pourrez en changer à partir du {date}.",
+        "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+      }
     }
   }
 }

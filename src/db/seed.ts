@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 
+import { toSearchText } from "../lib/search-text";
 import { buildFranceAreas } from "./cog";
 import { db } from "./index";
 import { rulebook } from "./rulebook";
@@ -41,18 +42,23 @@ export async function seedAreas() {
     for (let start = 0; start < franceAreas.length; start += batchSize) {
       await tx
         .insert(areas)
-        .values(franceAreas.slice(start, start + batchSize))
+        .values(
+          franceAreas
+            .slice(start, start + batchSize)
+            .map((area) => ({ ...area, searchName: toSearchText(area.name) })),
+        )
         .onConflictDoUpdate({
           target: [areas.level, areas.code],
           set: {
             name: sql`excluded.name`,
+            searchName: sql`excluded.search_name`,
             path: sql`excluded.path`,
             updatedAt: sql`now()`,
           },
           // Only rewrite areas that changed, such as a renamed commune.
           // Re-running the seed then writes almost nothing.
-          setWhere: sql`(${areas.name}, ${areas.path})
-            is distinct from (excluded.name, excluded.path)`,
+          setWhere: sql`(${areas.name}, ${areas.searchName}, ${areas.path})
+            is distinct from (excluded.name, excluded.search_name, excluded.path)`,
         });
     }
   });

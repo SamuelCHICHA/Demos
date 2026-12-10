@@ -36,6 +36,13 @@
       "when": 1796920622583,
       "tag": "0004_phone_number",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796937294531,
+      "tag": "0005_home_areas",
+      "breakpoints": true
     }
   ]
 }

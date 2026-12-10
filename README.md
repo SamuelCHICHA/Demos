@@ -55,6 +55,9 @@ another PostgreSQL on the default port. Its data is kept between restarts.
 `pnpm db:seed` loads the community rulebook and the areas tree: the world,
 Europe, France, and its 18 régions, 101 départements and 34,875 communes, from
 INSEE's [Code officiel géographique 2026](data/cog-2026/README.md).
+It also stores each area's name without accents for the commune search, so
+run it again after `pnpm db:migrate` whenever you pull new migrations. It only
+changes what is out of date.
 
 ## Useful commands
 

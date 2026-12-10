@@ -56,9 +56,26 @@ export async function signUp(page: Page, email: string) {
 }
 
 /** Checks the page against WCAG 2.2 A and AA, which RGAA 4 is based on. */
-export async function expectNoAccessibilityProblems(page: Page) {
+export async function expectNoAccessibilityProblems(
+  page: Page,
+  { disableRules = [] as string[] } = {},
+) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .disableRules(disableRules)
     .analyze();
   expect(results.violations).toEqual([]);
+}
+
+/** Signs up and confirms a new phone number, which leads to the profile. */
+export async function signUpWithPhone(page: Page, email: string) {
+  await signUp(page, email);
+  const mobile = randomMobile();
+  await page.getByLabel("Numéro de téléphone mobile").fill(mobile);
+  await page.getByRole("button", { name: "Recevoir un code par SMS" }).click();
+  await page
+    .getByLabel("Code reçu par SMS")
+    .fill(await readCode(page, smsInbox(mobile)));
+  await page.getByRole("button", { name: "Confirmer le numéro" }).click();
+  await expect(page).toHaveURL(/\/compte\/profil$/);
 }
