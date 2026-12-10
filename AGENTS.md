@@ -15,3 +15,24 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Demos project rules
+
+- **Language:** the interface is in French for the Paris pilot. Code, comments
+  and documentation are in English.
+- **Modern Web Guidance:** before writing or changing any page, component,
+  form, style or browser-side JavaScript, look up the relevant guides from
+  [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance)
+  and follow them. The project's Claude Code settings enable it as a plugin.
+- **Browser support:** use features that are "Baseline widely available"
+  freely. Features that are only "Baseline newly available" or have limited
+  support must be progressive enhancements or come with the fallback the guide
+  recommends. Prefer a small custom fallback over a heavy polyfill or library.
+- **Accessibility:** follow RGAA, the French accessibility standard. Use
+  semantic HTML and landmarks, label every control, keep visible focus, and
+  size text in `rem`/`em` without setting a font size on `html` or `:root`.
+- **Colours:** define colours as tokens in `src/app/globals.css` using
+  `light-dark()`, so both themes stay in sync.
+- **Privacy:** never log or store anything that could link a ballot to a
+  person.
+- **Checks:** run `pnpm check` before committing.
