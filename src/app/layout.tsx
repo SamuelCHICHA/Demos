@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -16,6 +16,14 @@ export const metadata: Metadata = {
   title: "Demos",
   description:
     "Proposez, débattez et votez sur les idées qui comptent pour votre quartier.",
+  other: {
+    // Follow the text size the user chose in their phone or computer settings.
+    "text-scale": "scale",
+  },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
