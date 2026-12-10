@@ -1,12 +1,13 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, phoneNumber } from "better-auth/plugins";
 
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 
 import { sendEmail, signInCodeEmail } from "./email";
+import { phoneCodeSms, sendSms } from "./sms";
 
 export const auth = betterAuth({
   appName: "Demos",
@@ -32,6 +33,11 @@ export const auth = betterAuth({
     "/email-otp/reset-password",
     "/email-otp/request-email-change",
     "/email-otp/change-email",
+    "/phone-number/send-otp",
+    "/phone-number/verify",
+    "/sign-in/phone-number",
+    "/phone-number/request-password-reset",
+    "/phone-number/reset-password",
   ],
   plugins: [
     // No passwords: people sign in, or sign up, with a code sent by email.
@@ -45,6 +51,21 @@ export const auth = betterAuth({
         // Not awaited, so the response time does not reveal anything.
         sendEmail(signInCodeEmail(email, otp)).catch((error: unknown) => {
           console.error("Could not send the sign-in code", error);
+        });
+      },
+    }),
+    // A confirmed phone number is needed to take part. Each number can
+    // belong to one account only (unique in the database).
+    phoneNumber({
+      otpLength: 6,
+      expiresIn: 60 * 10,
+      // Codes are stored in clear: this version has no option to encrypt
+      // them. They last 10 minutes and allow 5 tries.
+      allowedAttempts: 5,
+      sendOTP({ phoneNumber, code }) {
+        // Not awaited, so the response time does not reveal anything.
+        sendSms(phoneNumber, phoneCodeSms(code)).catch((error: unknown) => {
+          console.error("Could not send the phone code", error);
         });
       },
     }),

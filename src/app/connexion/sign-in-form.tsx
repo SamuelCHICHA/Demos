@@ -60,9 +60,6 @@ export function SignInForm() {
             type="submit"
             name="intent"
             value="send-code"
-            // Not isPending: this button disappears when the code is sent,
-            // and React Aria's pending announcement would then point to
-            // nothing. The "code sent" status message is announced instead.
             isDisabled={isPending}
           >
             {t("sendCode")}
@@ -106,7 +103,7 @@ export function SignInForm() {
               type="submit"
               name="intent"
               value="sign-in"
-              isPending={isPending}
+              isDisabled={isPending}
             >
               {t("signIn")}
             </Button>
@@ -115,7 +112,7 @@ export function SignInForm() {
               name="intent"
               value="send-code"
               variant="secondary"
-              isPending={isPending}
+              isDisabled={isPending}
             >
               {t("resendCode")}
             </Button>
@@ -124,7 +121,7 @@ export function SignInForm() {
               name="intent"
               value="change-email"
               variant="secondary"
-              isPending={isPending}
+              isDisabled={isPending}
             >
               {t("changeEmail")}
             </Button>

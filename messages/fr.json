@@ -55,6 +55,32 @@
     "title": "Mon compte",
     "loading": "Chargement…",
     "signedInAs": "Adresse e-mail du compte : {email}",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "phoneVerified": "Numéro de téléphone confirmé : {phone}",
+    "phoneMissing": "Confirmez votre numéro de téléphone pour pouvoir commenter, soutenir des propositions et voter.",
+    "verifyPhone": "Confirmer mon numéro de téléphone"
+  },
+  "PhonePage": {
+    "title": "Confirmer votre numéro de téléphone",
+    "intro": "Pour que chaque personne ne vote qu’une fois, chaque compte Demos est lié à un numéro de téléphone. Un numéro ne peut servir qu’à un seul compte.",
+    "privacy": "Votre numéro n’est jamais affiché ni partagé. Il ne sert qu’à vérifier que vous n’avez qu’un compte.",
+    "phoneLabel": "Numéro de téléphone mobile",
+    "phoneHint": "Par exemple : 06 12 34 56 78. Pour un numéro étranger, commencez par l’indicatif, comme +32.",
+    "sendCode": "Recevoir un code par SMS",
+    "codeSent": "Nous avons envoyé un code à 6 chiffres par SMS au {phone}. Il est valable 10 minutes.",
+    "codeLabel": "Code reçu par SMS",
+    "codeHint": "6 chiffres.",
+    "verify": "Confirmer le numéro",
+    "resendCode": "Renvoyer un code",
+    "changeNumber": "Changer de numéro",
+    "errors": {
+      "invalidPhone": "Ce numéro de téléphone n’est pas valide. Vérifiez-le, par exemple 06 12 34 56 78.",
+      "invalidCode": "Ce code est incorrect. Vérifiez les 6 chiffres et réessayez.",
+      "expired": "Ce code a expiré. Demandez-en un nouveau.",
+      "tooManyAttempts": "Trop d’essais avec ce code. Demandez-en un nouveau.",
+      "tooManyCodes": "Trop de codes demandés. Patientez avant de réessayer, ou écrivez-nous si le SMS n’arrive pas.",
+      "numberTaken": "Ce numéro est déjà lié à un autre compte Demos. Chaque numéro ne peut servir qu’à un seul compte.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    }
   }
 }
