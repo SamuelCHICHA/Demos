@@ -4,8 +4,11 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 // Mailpit catches the emails, and the text messages, that the app sends.
 const mailpit = process.env.MAILPIT_URL ?? "http://localhost:8025";
 
-/** Waits for the latest message sent to `to` and returns its 6-digit code. */
-export async function readCode(page: Page, to: string) {
+/**
+ * Waits for the latest message sent to `to` and returns its 6-digit code.
+ * Pass the code read before to wait for a newer message instead.
+ */
+export async function readCode(page: Page, to: string, previous?: string) {
   let code = "";
   await expect
     .poll(
@@ -21,7 +24,7 @@ export async function readCode(page: Page, to: string) {
       },
       { timeout: 10_000 },
     )
-    .not.toBe("");
+    .not.toMatch(previous ? new RegExp(`^(|${previous})$`) : /^$/);
   return code;
 }
 
@@ -45,14 +48,14 @@ export function smsInbox(mobile: string) {
 
 /** Signs up with a code sent by email, which leads to the phone page. */
 export async function signUp(page: Page, email: string) {
-  await page.goto("/connexion");
+  await page.goto("/sign-in");
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByRole("button", { name: "Recevoir un code" }).click();
   await page
     .getByLabel("Code reçu par e-mail")
     .fill(await readCode(page, email));
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/\/compte\/telephone$/);
+  await expect(page).toHaveURL(/\/account\/phone$/);
 }
 
 /** Checks the page against WCAG 2.2 A and AA, which RGAA 4 is based on. */
@@ -77,5 +80,47 @@ export async function signUpWithPhone(page: Page, email: string) {
     .getByLabel("Code reçu par SMS")
     .fill(await readCode(page, smsInbox(mobile)));
   await page.getByRole("button", { name: "Confirmer le numéro" }).click();
-  await expect(page).toHaveURL(/\/compte\/profil$/);
+  await expect(page).toHaveURL(/\/account\/profile$/);
+}
+
+/** Checks the page in dark mode, then in light mode. */
+export async function expectNoAccessibilityProblemsInBothThemes(page: Page) {
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expectNoAccessibilityProblems(page);
+  }
+}
+
+/**
+ * On the profile page, searches for `search` and picks the commune whose
+ * suggestion matches `option`, which must come first in the list.
+ */
+export async function chooseCommune(
+  page: Page,
+  search: string,
+  option: RegExp,
+) {
+  const commune = page.getByRole("combobox", {
+    name: "Commune où vous habitez",
+  });
+  // Text typed before the page has fully loaded isn't searched for, so try
+  // again until the suggestions for the whole search show up.
+  await expect(async () => {
+    await commune.fill("");
+    await commune.pressSequentially(search);
+    await expect(page.getByRole("option").first()).toHaveAccessibleName(
+      option,
+      { timeout: 2_000 },
+    );
+  }).toPass();
+  // The keyboard works the same on every screen size in tests; see
+  // profile.spec.ts for why the phone project can't tap the list.
+  await commune.press("ArrowDown");
+  await commune.press("Enter");
+  await page.getByRole("button", { name: "Enregistrer la commune" }).click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Votre commune est enregistrée." }),
+  ).toBeVisible();
 }

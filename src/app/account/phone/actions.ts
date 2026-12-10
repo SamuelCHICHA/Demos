@@ -36,7 +36,7 @@ export async function verifyPhoneAction(
   formData: FormData,
 ): Promise<PhoneState> {
   const session = await getSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect("/sign-in");
 
   const intent = formData.get("intent");
   const typed = String(formData.get("phone") ?? "");
@@ -114,5 +114,5 @@ export async function verifyPhoneAction(
   }
 
   // Next step for new accounts: choosing their commune.
-  redirect("/compte/profil");
+  redirect("/account/profile");
 }

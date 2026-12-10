@@ -9,9 +9,9 @@ import {
 test("visitors are asked to sign in before editing a profile", async ({
   page,
 }) => {
-  await page.goto("/compte/profil");
+  await page.goto("/account/profile");
 
-  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page).toHaveURL(/\/sign-in$/);
 });
 
 test("a new account picks a display name and a home commune", async ({

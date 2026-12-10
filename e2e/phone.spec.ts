@@ -18,9 +18,9 @@ async function requestCode(page: Page, mobile: string) {
 test("visitors are asked to sign in before confirming a phone", async ({
   page,
 }) => {
-  await page.goto("/compte/telephone");
+  await page.goto("/account/phone");
 
-  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page).toHaveURL(/\/sign-in$/);
 });
 
 test("a new account confirms its phone number with a code", async ({
@@ -53,7 +53,7 @@ test("a new account confirms its phone number with a code", async ({
   await page.getByRole("button", { name: "Confirmer le numéro" }).click();
 
   // Next step: choosing a commune.
-  await expect(page).toHaveURL(/\/compte\/profil$/);
+  await expect(page).toHaveURL(/\/account\/profile$/);
   await page.getByRole("link", { name: "Mon compte" }).click();
   const shown = mobile.replace(/(\d{2})(?=\d)/g, "$1 ");
   await expect(
@@ -61,14 +61,15 @@ test("a new account confirms its phone number with a code", async ({
   ).toBeVisible();
 
   // Once confirmed, the phone page sends people back to their account.
-  await page.goto("/compte/telephone");
-  await expect(page).toHaveURL(/\/compte$/);
+  await page.goto("/account/phone");
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("a phone number can only belong to one account", async ({
   browser,
 }, testInfo) => {
   const mobile = randomMobile();
+  let previousCode: string | undefined;
 
   for (const [index, expected] of [
     [1, "confirmed"],
@@ -78,13 +79,13 @@ test("a phone number can only belong to one account", async ({
     const page = await context.newPage();
     await signUp(page, `${index}.${uniqueEmail(testInfo)}`);
     await requestCode(page, mobile);
-    await page
-      .getByLabel("Code reçu par SMS")
-      .fill(await readCode(page, smsInbox(mobile)));
+    // The second account must not read the first account's text message.
+    previousCode = await readCode(page, smsInbox(mobile), previousCode);
+    await page.getByLabel("Code reçu par SMS").fill(previousCode);
     await page.getByRole("button", { name: "Confirmer le numéro" }).click();
 
     if (expected === "confirmed") {
-      await expect(page).toHaveURL(/\/compte\/profil$/);
+      await expect(page).toHaveURL(/\/account\/profile$/);
     } else {
       await expect(
         page

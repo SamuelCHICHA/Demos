@@ -19,7 +19,7 @@ export async function saveNameAction(
   formData: FormData,
 ): Promise<NameState> {
   const session = await getSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect("/sign-in");
 
   const name = String(formData.get("name") ?? "")
     .replace(/\s+/g, " ")
@@ -52,7 +52,7 @@ export async function saveCommuneAction(
   formData: FormData,
 ): Promise<CommuneState> {
   const session = await getSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect("/sign-in");
 
   const code = String(formData.get("commune") ?? "").trim();
   if (!code) return { error: "missing" };
