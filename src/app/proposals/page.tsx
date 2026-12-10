@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { getAreaChain, getHomeArea } from "@/db/home-areas";
 import {
   areaKey,
+  countProposals,
   listProposals,
   PROPOSAL_STAGES,
   type ProposalStage,
@@ -75,18 +76,46 @@ async function Feed({ searchParams }: { searchParams: SearchParams }) {
   const sort = first(params.sort) === "newest" ? "newest" : "endsAt";
   const search = first(params.q).slice(0, 100);
 
-  const proposals = await listProposals({
-    area,
-    category,
-    stage,
-    search,
-    sort,
-  });
+  const [proposals, counts] = await Promise.all([
+    listProposals({ area, category, stage, search, sort }),
+    countProposals(areaKeys, { category, stage, search }),
+  ]);
+  /** The feed of another level, keeping the search and filters. */
+  const levelHref = (key: string) => {
+    const query = new URLSearchParams({ area: key });
+    if (search) query.set("q", search);
+    if (category) query.set("category", category);
+    if (stage) query.set("stage", stage);
+    if (sort !== "endsAt") query.set("sort", sort);
+    return `/proposals?${query}`;
+  };
   const areaLabel = areas.find((option) => option.key === area)!.label;
 
   return (
     <>
       {!home && <p className="text-muted">{t("visitorAreas")}</p>}
+
+      <nav aria-labelledby="titre-niveaux" className="flex flex-col gap-2">
+        <h2 id="titre-niveaux" className="text-xl font-semibold">
+          {t("levelsTitle")}
+        </h2>
+        <ul className="flex flex-wrap gap-2">
+          {areas.map((option) => (
+            <li key={option.key}>
+              <Link
+                href={levelHref(option.key)}
+                aria-current={option.key === area ? "page" : undefined}
+                className="aria-[current=page]:bg-foreground aria-[current=page]:text-background inline-flex min-h-11 items-center rounded-md border border-current/30 px-3 aria-[current=page]:font-medium"
+              >
+                {t("levelLink", {
+                  label: option.label,
+                  count: counts.get(option.key) ?? 0,
+                })}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <search aria-labelledby="titre-filtres">
         <Form
@@ -96,6 +125,8 @@ async function Feed({ searchParams }: { searchParams: SearchParams }) {
           <h2 id="titre-filtres" className="text-xl font-semibold">
             {t("filtersTitle")}
           </h2>
+          {/* Searching stays on the level chosen above. */}
+          <input type="hidden" name="area" value={area} />
           <div className="flex flex-col gap-2">
             <label htmlFor="recherche" className="font-medium">
               {t("search")}
@@ -116,23 +147,6 @@ async function Feed({ searchParams }: { searchParams: SearchParams }) {
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="niveau" className="font-medium">
-                {t("area")}
-              </label>
-              <select
-                id="niveau"
-                name="area"
-                defaultValue={area}
-                className={fieldClass}
-              >
-                {areas.map((option) => (
-                  <option key={option.key} value={option.key}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="theme" className="font-medium">
                 {t("category")}

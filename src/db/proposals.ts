@@ -228,6 +228,51 @@ export type FeedQuery = {
   limit?: number;
 };
 
+/** The conditions shared by the feed and its counts, apart from the area. */
+function feedFilters({
+  category,
+  stage,
+  search,
+}: Pick<FeedQuery, "category" | "stage" | "search">) {
+  const words = toSearchText(search ?? "")
+    .split(" ")
+    .filter((word) => word.length > 0)
+    .slice(0, 8);
+  return [
+    stage ? eq(proposals.status, stage) : ne(proposals.status, "draft"),
+    category ? eq(proposals.category, category) : undefined,
+    ...words.map((word) => like(proposals.searchText, `%${escapeLike(word)}%`)),
+  ];
+}
+
+/**
+ * How many published proposals match the filters in each of `areaKeys`,
+ * keyed like them ("commune:75056").
+ */
+export async function countProposals(
+  areaKeys: string[],
+  filters: Pick<FeedQuery, "category" | "stage" | "search">,
+) {
+  const rows = await db
+    .select({
+      level: areas.level,
+      code: areas.code,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(proposals)
+    .innerJoin(areas, eq(areas.id, proposals.areaId))
+    .where(
+      and(
+        sql`${areas.level}::text || ':' || ${areas.code} in ${areaKeys}`,
+        ...feedFilters(filters),
+      ),
+    )
+    .groupBy(areas.level, areas.code);
+  const counts = new Map(areaKeys.map((key) => [key, 0]));
+  for (const row of rows) counts.set(areaKey(row), row.count);
+  return counts;
+}
+
 /** Published proposals of one area, never ranked by engagement. */
 export async function listProposals({
   area,
@@ -238,10 +283,6 @@ export async function listProposals({
   limit = 50,
 }: FeedQuery) {
   const [level, code] = area.split(":");
-  const words = toSearchText(search ?? "")
-    .split(" ")
-    .filter((word) => word.length > 0)
-    .slice(0, 8);
 
   return db
     .select({
@@ -258,11 +299,7 @@ export async function listProposals({
       and(
         sql`${areas.level}::text = ${level}`,
         eq(areas.code, code ?? ""),
-        stage ? eq(proposals.status, stage) : ne(proposals.status, "draft"),
-        category ? eq(proposals.category, category) : undefined,
-        ...words.map((word) =>
-          like(proposals.searchText, `%${escapeLike(word)}%`),
-        ),
+        ...feedFilters({ category, stage, search }),
       ),
     )
     .orderBy(

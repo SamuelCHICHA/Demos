@@ -287,7 +287,6 @@
     "filtersTitle": "Chercher des propositions",
     "search": "Mots à chercher",
     "searchHint": "Dans le titre et l’objectif.",
-    "area": "Niveau",
     "category": "Thème",
     "anyCategory": "Tous les thèmes",
     "stage": "Étape",
@@ -300,6 +299,8 @@
     "empty": "Aucune proposition ne correspond. Essayez un autre niveau ou d’autres mots.",
     "endsAt": "Se termine le {date}",
     "write": "Écrire une proposition",
-    "visitorAreas": "Vous voyez les niveaux de Paris, la ville pilote. Choisissez votre commune dans votre profil pour voir les vôtres."
+    "visitorAreas": "Vous voyez les niveaux de Paris, la ville pilote. Choisissez votre commune dans votre profil pour voir les vôtres.",
+    "levelsTitle": "Niveaux",
+    "levelLink": "{label} : {count, plural, =0 {aucune proposition} one {# proposition} other {# propositions}}"
   }
 }

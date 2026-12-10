@@ -12,7 +12,11 @@ test("visitors can browse the proposals of Paris", async ({ page }) => {
   await page.goto("/proposals");
 
   await expect(page).toHaveTitle("Propositions · Demos");
-  await expect(page.getByLabel("Niveau")).toHaveValue("commune:75056");
+  const levels = page.getByRole("navigation", { name: "Niveaux" });
+  await expect(levels.getByRole("link")).toHaveCount(6);
+  await expect(
+    levels.getByRole("link", { name: /^Paris \(commune\) :/ }),
+  ).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByRole("heading", { level: 2, name: /pour Paris \(commune\)$/ }),
   ).toBeVisible();
@@ -82,6 +86,21 @@ test("a citizen publishes a proposal that anyone can find and read", async ({
   await expect(results.getByRole("heading", { level: 2 })).toHaveText(
     "1 proposition pour Paris (commune)",
   );
+  // The other levels count the same search, and keep it when chosen.
+  const levels = visitor.getByRole("navigation", { name: "Niveaux" });
+  await expect(
+    levels.getByRole("link", { name: "France (pays) : aucune proposition" }),
+  ).toBeVisible();
+  await expect(
+    levels.getByRole("link", { name: "Paris (commune) : 1 proposition" }),
+  ).toBeVisible();
+  await levels.getByRole("link", { name: /^France \(pays\)/ }).click();
+  await expect(visitor).toHaveURL(/area=country%3AFR&q=fontaines/);
+  await expect(visitor.getByLabel("Mots à chercher")).toHaveValue(
+    `fontaines ${marker}`,
+  );
+  await levels.getByRole("link", { name: /^Paris \(commune\)/ }).click();
+  await expect(results.getByRole("link", { name: title })).toBeVisible();
   await expectNoAccessibilityProblemsInBothThemes(visitor);
 
   await visitor.getByLabel("Thème").selectOption("Santé");

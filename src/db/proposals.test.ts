@@ -7,6 +7,7 @@ import type { DraftInput } from "../lib/proposal-draft";
 import { setHomeArea } from "./home-areas";
 import { db } from "./index";
 import {
+  countProposals,
   getDraft,
   getDraftPreview,
   getPublishedProposal,
@@ -159,5 +160,11 @@ describe.skipIf(!process.env.DATABASE_URL)("proposal drafts", () => {
     expect(
       (await listProposals({ area: "country:FR" })).map((p) => p.id),
     ).not.toContain(created.id);
+
+    const counts = await countProposals(["commune:75056", "world:WORLD"], {
+      search: "BANCS ombre ecoles",
+    });
+    expect(counts.get("commune:75056")).toBeGreaterThanOrEqual(1);
+    expect(counts.get("world:WORLD")).toBe(0);
   });
 });
