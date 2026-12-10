@@ -35,7 +35,8 @@ By taking part, you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 1. Create a branch from `main` with a short, descriptive name, such as
    `fix-proposal-title` or `add-debate-replies`.
 2. Keep each pull request focused on one change.
-3. Add or update tests next to the code you change (`*.test.ts` files).
+3. Add or update tests next to the code you change (`*.test.ts` files). New
+   pages also need an entry in `e2e/accessibility.spec.ts`.
 4. Before you push, run `pnpm check`. It runs ESLint, the TypeScript checker,
    Prettier and the tests. The same checks run automatically on every pull
    request, and they must pass before merging. Run `pnpm format` to fix

@@ -19,6 +19,9 @@
     var(--color-foreground-dark)
   );
   --muted: light-dark(var(--color-muted-light), var(--color-muted-dark));
+  --color-focus-light: oklch(48% 0.2 260);
+  --color-focus-dark: oklch(78% 0.14 250);
+  --focus: light-dark(var(--color-focus-light), var(--color-focus-dark));
 
   /* Let the browser theme its own UI (scrollbars, form controls, canvas). */
   color-scheme: light dark;
@@ -37,4 +40,26 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   line-height: 1.5;
+}
+
+@layer base {
+  /* A clear focus ring for keyboard users, at least 3:1 against the page. */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html:focus-within) {
+      scroll-behavior: smooth;
+    }
+  }
 }
