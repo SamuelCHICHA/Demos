@@ -29,6 +29,7 @@ think, but they do not bind any public body.
 | Components | React Aria Components (Adobe)                 |
 | Languages  | next-intl, French texts in `messages/fr.json` |
 | Database   | PostgreSQL 18 with Drizzle ORM                |
+| Sign-in    | Better Auth, with a code sent by email        |
 | Login      | Better Auth with email and phone codes (soon) |
 | Code style | ESLint and Prettier                           |
 
@@ -39,7 +40,7 @@ and [Docker](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 pnpm install
-cp .env.example .env
+cp .env.example .env   # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
 pnpm db:up
 pnpm db:migrate
 pnpm db:seed
@@ -66,7 +67,7 @@ INSEE's [Code officiel géographique 2026](data/cog-2026/README.md).
 | `pnpm test:e2e`    | Checks pages and accessibility in a browser      |
 | `pnpm typecheck`   | Checks the TypeScript types                      |
 | `pnpm format`      | Formats every file with Prettier                 |
-| `pnpm db:up`       | Starts the local database in Docker              |
+| `pnpm db:up`       | Starts the local database and Mailpit in Docker  |
 | `pnpm db:down`     | Stops the local database (data is kept)          |
 | `pnpm db:generate` | Creates a migration after a schema change        |
 | `pnpm db:migrate`  | Applies pending migrations                       |
@@ -88,3 +89,8 @@ our [Code of Conduct](CODE_OF_CONDUCT.md) first.
   arguments): [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
   (CC BY-SA 4.0). Anyone may reuse and adapt them, provided they credit the
   author and share their version under the same licence.
+
+## Emails in development
+
+The app sends no real emails locally. Mailpit, started by `pnpm db:up`,
+catches them all: open http://localhost:8025 to read the sign-in codes.
