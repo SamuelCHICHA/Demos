@@ -26,6 +26,7 @@ think, but they do not bind any public body.
 | Language   | TypeScript                                    |
 | Web app    | Next.js (App Router), installable as a PWA    |
 | Styling    | Tailwind CSS                                  |
+| Components | React Aria Components (Adobe)                 |
 | Languages  | next-intl, French texts in `messages/fr.json` |
 | Database   | PostgreSQL 18 with Drizzle ORM                |
 | Login      | Better Auth with email and phone codes (soon) |

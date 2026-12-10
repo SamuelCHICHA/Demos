@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SkipLink } from "@/components/skip-link";
@@ -45,16 +46,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <SkipLink />
-          <SiteHeader />
-          <main
-            id="contenu"
-            tabIndex={-1}
-            className="mx-auto w-full max-w-5xl flex-1 px-6 py-12 focus:outline-none"
-          >
-            {children}
-          </main>
-          <SiteFooter />
+          <Providers>
+            <SkipLink />
+            <SiteHeader />
+            <main
+              id="contenu"
+              tabIndex={-1}
+              className="mx-auto w-full max-w-5xl flex-1 px-6 py-12 focus:outline-none"
+            >
+              {children}
+            </main>
+            <SiteFooter />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>
