@@ -34,6 +34,9 @@ export function PhoneForm() {
             <label htmlFor="phone" className="font-medium">
               {t("phoneLabel")}
             </label>
+            <p id="telephone-aide" className="text-muted text-sm">
+              {t("phoneHint")}
+            </p>
             <input
               id="phone"
               name="phone"
@@ -43,12 +46,11 @@ export function PhoneForm() {
               required
               defaultValue={state.phone}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : "telephone-aide"}
+              aria-describedby={
+                error ? `telephone-aide ${errorId}` : "telephone-aide"
+              }
               className={inputClass}
             />
-            <p id="telephone-aide" className="text-muted text-sm">
-              {t("phoneHint")}
-            </p>
           </div>
           {error && (
             <p id={errorId} role="alert" className="text-danger font-medium">
@@ -73,6 +75,9 @@ export function PhoneForm() {
             <label htmlFor="code" className="font-medium">
               {t("codeLabel")}
             </label>
+            <p id="code-aide" className="text-muted text-sm">
+              {t("codeHint")}
+            </p>
             <input
               ref={codeInput}
               id="code"
@@ -85,12 +90,9 @@ export function PhoneForm() {
               enterKeyHint="done"
               required
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : "code-aide"}
+              aria-describedby={error ? `code-aide ${errorId}` : "code-aide"}
               className={`${inputClass} max-w-48 tracking-[0.3em]`}
             />
-            <p id="code-aide" className="text-muted text-sm">
-              {t("codeHint")}
-            </p>
           </div>
           {error && (
             <p id={errorId} role="alert" className="text-danger font-medium">

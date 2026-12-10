@@ -10,6 +10,8 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
+import { user } from "./auth-schema";
+
 export * from "./auth-schema";
 
 /** A PostgreSQL `ltree` path, such as `world.europe.fr.r11.d75.c75056`. */
@@ -58,6 +60,8 @@ export const areas = pgTable(
     code: text().notNull(),
     /** Display name, in French. */
     name: text().notNull(),
+    /** The name without accents or hyphens, for searching (see toSearchText). */
+    searchName: text().notNull().default(""),
     path: ltree().notNull().unique(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
@@ -70,3 +74,18 @@ export const areas = pgTable(
     index("areas_path_gist").using("gist", table.path),
   ],
 );
+
+/**
+ * Each person's home commune. The levels above it (département, région,
+ * country, and so on) come from the commune's path in `areas`.
+ */
+export const homeAreas = pgTable("home_areas", {
+  userId: text()
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  areaId: integer()
+    .notNull()
+    .references(() => areas.id),
+  /** When the commune was last chosen, to limit how often it changes. */
+  chosenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

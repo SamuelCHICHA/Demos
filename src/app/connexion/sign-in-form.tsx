@@ -34,6 +34,9 @@ export function SignInForm() {
             <label htmlFor="email" className="font-medium">
               {t("emailLabel")}
             </label>
+            <p id="email-aide" className="text-muted text-sm">
+              {t("emailHint")}
+            </p>
             <input
               id="email"
               name="email"
@@ -44,12 +47,9 @@ export function SignInForm() {
               required
               defaultValue={state.email}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : "email-aide"}
+              aria-describedby={error ? `email-aide ${errorId}` : "email-aide"}
               className={inputClass}
             />
-            <p id="email-aide" className="text-muted text-sm">
-              {t("emailHint")}
-            </p>
           </div>
           {error && (
             <p id={errorId} role="alert" className="text-danger font-medium">
@@ -74,6 +74,9 @@ export function SignInForm() {
             <label htmlFor="code" className="font-medium">
               {t("codeLabel")}
             </label>
+            <p id="code-aide" className="text-muted text-sm">
+              {t("codeHint")}
+            </p>
             <input
               ref={codeInput}
               id="code"
@@ -86,12 +89,9 @@ export function SignInForm() {
               enterKeyHint="done"
               required
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : "code-aide"}
+              aria-describedby={error ? `code-aide ${errorId}` : "code-aide"}
               className={`${inputClass} max-w-48 tracking-[0.3em]`}
             />
-            <p id="code-aide" className="text-muted text-sm">
-              {t("codeHint")}
-            </p>
           </div>
           {error && (
             <p id={errorId} role="alert" className="text-danger font-medium">

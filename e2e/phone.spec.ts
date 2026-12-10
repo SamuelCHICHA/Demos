@@ -52,7 +52,9 @@ test("a new account confirms its phone number with a code", async ({
   await page.getByLabel("Code reçu par SMS").fill(code);
   await page.getByRole("button", { name: "Confirmer le numéro" }).click();
 
-  await expect(page).toHaveURL(/\/compte$/);
+  // Next step: choosing a commune.
+  await expect(page).toHaveURL(/\/compte\/profil$/);
+  await page.getByRole("link", { name: "Mon compte" }).click();
   const shown = mobile.replace(/(\d{2})(?=\d)/g, "$1 ");
   await expect(
     page.getByText(`Numéro de téléphone confirmé : ${shown}`),
@@ -82,7 +84,7 @@ test("a phone number can only belong to one account", async ({
     await page.getByRole("button", { name: "Confirmer le numéro" }).click();
 
     if (expected === "confirmed") {
-      await expect(page).toHaveURL(/\/compte$/);
+      await expect(page).toHaveURL(/\/compte\/profil$/);
     } else {
       await expect(
         page

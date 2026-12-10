@@ -22,5 +22,11 @@ export async function sendSms(to: string, text: string) {
 
 /** The text message with the code that confirms a phone number. */
 export function phoneCodeSms(code: string) {
-  return `${code} est votre code Demos pour confirmer votre numéro. Il est valable 10 minutes.`;
+  const text = `${code} est votre code Demos pour confirmer votre numéro. Il est valable 10 minutes.`;
+  // The last line lets browsers offer to fill in the code, and only on our
+  // own site (WebOTP and autocomplete="one-time-code").
+  const domain = process.env.BETTER_AUTH_URL
+    ? new URL(process.env.BETTER_AUTH_URL).hostname
+    : null;
+  return domain ? `${text}\n\n@${domain} #${code}` : text;
 }

@@ -113,5 +113,6 @@ export async function verifyPhoneAction(
     return { step: "code", phone: typed, error: "unexpected" };
   }
 
-  redirect("/compte");
+  // Next step for new accounts: choosing their commune.
+  redirect("/compte/profil");
 }
