@@ -278,6 +278,31 @@
         "tooMany": "Vous avez publié beaucoup de propositions en peu de temps. Réessayez demain.",
         "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
       }
+    },
+    "cosign": {
+      "title": "Soutiens",
+      "progress": "{count, plural, =0 {Aucun soutien} one {# soutien} other {# soutiens}} sur {threshold, number} nécessaires",
+      "explain": "Pour passer à l’étape suivante, une proposition doit être soutenue par 1 % des personnes inscrites dans son territoire, et au moins 25. La liste des soutiens n’est pas publique.",
+      "qualified": "Cette proposition a réuni assez de soutiens.",
+      "cosign": "Soutenir cette proposition",
+      "withdraw": "Retirer mon soutien",
+      "cosigned": "Vous soutenez cette proposition.",
+      "added": "Votre soutien est enregistré.",
+      "removed": "Votre soutien est retiré.",
+      "blocked": {
+        "signedOut": "Connectez-vous pour soutenir cette proposition.",
+        "signedOutLink": "Se connecter",
+        "phone": "Confirmez votre numéro de téléphone pour soutenir cette proposition.",
+        "phoneLink": "Confirmer mon numéro de téléphone",
+        "author": "Vous avez écrit cette proposition : partagez-la pour réunir des soutiens.",
+        "notInArea": "Seules les personnes qui habitent dans ce territoire peuvent soutenir cette proposition.",
+        "closed": "Les soutiens sont fermés pour cette proposition."
+      },
+      "errors": {
+        "notFound": "Cette proposition n’existe plus.",
+        "tooMany": "Vous avez changé vos soutiens beaucoup de fois en peu de temps. Réessayez dans une heure.",
+        "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+      }
     }
   },
   "FeedPage": {
@@ -301,6 +326,8 @@
     "write": "Écrire une proposition",
     "visitorAreas": "Vous voyez les niveaux de Paris, la ville pilote. Choisissez votre commune dans votre profil pour voir les vôtres.",
     "levelsTitle": "Niveaux",
-    "levelLink": "{label} : {count, plural, =0 {aucune proposition} one {# proposition} other {# propositions}}"
+    "levelLink": "{label} : {count, plural, =0 {aucune proposition} one {# proposition} other {# propositions}}",
+    "sortCosigners": "Les plus soutenues d’abord",
+    "cosigners": "{count, plural, =0 {aucun soutien} one {# soutien} other {# soutiens}}"
   }
 }

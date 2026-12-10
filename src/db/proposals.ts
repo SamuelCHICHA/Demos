@@ -5,7 +5,7 @@ import type { ProposalCategory } from "../lib/proposal-categories";
 import type { DraftInput } from "../lib/proposal-draft";
 import { toSearchText } from "../lib/search-text";
 import { db } from "./index";
-import { areas, homeAreas, proposals, user } from "./schema";
+import { areas, homeAreas, proposalCosigners, proposals, user } from "./schema";
 
 const home = alias(areas, "home");
 
@@ -223,8 +223,8 @@ export type FeedQuery = {
   stage?: ProposalStage;
   /** Words to look for in the title and purpose. */
   search?: string;
-  /** Ending soonest first, or published most recently first. */
-  sort?: "endsAt" | "newest";
+  /** Ending soonest first, most co-signed first, or newest first. */
+  sort?: "endsAt" | "cosigners" | "newest";
   limit?: number;
 };
 
@@ -283,9 +283,14 @@ export async function listProposals({
   limit = 50,
 }: FeedQuery) {
   const [level, code] = area.split(":");
+  const cosigners = sql<number>`(
+    select count(*)::int from ${proposalCosigners}
+    where ${proposalCosigners.proposalId} = ${proposals.id}
+  )`;
 
   return db
     .select({
+      cosigners,
       id: proposals.id,
       title: proposals.title,
       purpose: proposals.purpose,
@@ -305,7 +310,9 @@ export async function listProposals({
     .orderBy(
       ...(sort === "newest"
         ? [desc(proposals.publishedAt)]
-        : [asc(proposals.endsAt)]),
+        : sort === "cosigners"
+          ? [desc(cosigners), asc(proposals.endsAt)]
+          : [asc(proposals.endsAt)]),
       desc(proposals.id),
     )
     .limit(limit);

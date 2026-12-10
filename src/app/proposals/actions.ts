@@ -1,8 +1,9 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { type CosignBlock, setCosigned } from "@/db/cosigning";
 import { publishDraft, saveDraft } from "@/db/proposals";
 import {
   type DraftErrors,
@@ -101,4 +102,46 @@ export async function publishDraftAction(
   // The public page may have been cached as "not found" before.
   updateTag(`proposal:${id}`);
   redirect(`/proposals/${id}`);
+}
+
+export type CosignState = {
+  error?: CosignBlock | "notFound" | "tooMany" | "unexpected";
+  done?: "added" | "removed";
+};
+
+/** At most this many co-signs and withdrawals an hour for each person. */
+const COSIGN_CHANGES_PER_HOUR = 30;
+
+export async function cosignAction(
+  _previous: CosignState,
+  formData: FormData,
+): Promise<CosignState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+
+  const idValue = String(formData.get("id") ?? "");
+  if (!/^\d{1,9}$/.test(idValue)) return { error: "notFound" };
+  const withdraw = formData.get("withdraw") === "true";
+
+  let result: Awaited<ReturnType<typeof setCosigned>>;
+  try {
+    if (
+      !(await allowAttempt(
+        `cosign:${session.user.id}`,
+        COSIGN_CHANGES_PER_HOUR,
+        3600,
+      ))
+    ) {
+      return { error: "tooMany" };
+    }
+    result = await setCosigned(session.user.id, Number(idValue), { withdraw });
+  } catch (error) {
+    console.error("Could not change a co-signature", error);
+    return { error: "unexpected" };
+  }
+  if (!result.ok) return { error: result.error };
+
+  // Show the new count.
+  refresh();
+  return { done: withdraw ? "removed" : "added" };
 }
