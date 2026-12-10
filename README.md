@@ -44,14 +44,15 @@ Then open <http://localhost:3000>.
 
 ## Useful commands
 
-| Command          | What it does                                |
-| ---------------- | ------------------------------------------- |
-| `pnpm dev`       | Starts the development server               |
-| `pnpm build`     | Builds the app for production               |
-| `pnpm lint`      | Checks the code with ESLint                 |
-| `pnpm typecheck` | Checks the TypeScript types                 |
-| `pnpm format`    | Formats every file with Prettier            |
-| `pnpm check`     | Runs lint, type and format checks in one go |
+| Command          | What it does                                     |
+| ---------------- | ------------------------------------------------ |
+| `pnpm dev`       | Starts the development server                    |
+| `pnpm build`     | Builds the app for production                    |
+| `pnpm lint`      | Checks the code with ESLint                      |
+| `pnpm test`      | Runs the tests with Vitest                       |
+| `pnpm typecheck` | Checks the TypeScript types                      |
+| `pnpm format`    | Formats every file with Prettier                 |
+| `pnpm check`     | Runs lint, type, format checks and tests at once |
 
 ## Contributing
 
