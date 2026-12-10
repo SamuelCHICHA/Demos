@@ -1,0 +1,31 @@
+{
+  "Layout": {
+    "skipToContent": "Aller au contenu principal",
+    "home": "Demos, accueil",
+    "primaryNavigation": "Navigation principale",
+    "nav": {
+      "home": "Accueil",
+      "rules": "Règles de la communauté"
+    },
+    "footer": {
+      "pilot": "Pilote à Paris. Les votes sont consultatifs et secrets.",
+      "codeLicence": "Code sous licence AGPL-3.0",
+      "textLicence": "Textes des citoyens sous licence CC BY-SA 4.0"
+    }
+  },
+  "HomePage": {
+    "title": "Demos",
+    "intro": "Une plateforme ouverte où chacun peut proposer, débattre et voter sur les idées qui comptent pour son quartier, sa ville et au-delà.",
+    "status": "En construction. Premier pilote à Paris."
+  },
+  "RulesPage": {
+    "title": "Règles de la communauté",
+    "metaDescription": "Les règles que chaque décision de modération doit citer sur Demos.",
+    "intro": "La modération protège le débat, jamais le résultat : on retire les abus, pas les opinions. Chaque décision de modération cite l’une de ces règles et figure dans un journal public."
+  },
+  "NotFoundPage": {
+    "title": "Page introuvable",
+    "description": "Cette page n’existe pas ou a été déplacée.",
+    "backHome": "Retour à l’accueil"
+  }
+}

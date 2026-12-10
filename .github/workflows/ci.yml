@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   check:
-    name: Lint, types, format, tests and build
+    name: Lint, types, format, tests, build and accessibility
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -64,3 +64,9 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Install the test browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check accessibility and pages in a browser
+        run: pnpm test:e2e

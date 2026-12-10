@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { SkipLink } from "@/components/skip-link";
+import { defaultLocale } from "@/i18n/request";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,15 +20,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Demos",
-  description:
-    "Proposez, débattez et votez sur les idées qui comptent pour votre quartier.",
-  other: {
-    // Follow the text size the user chose in their phone or computer settings.
-    "text-scale": "scale",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("HomePage");
+
+  return {
+    title: { default: "Demos", template: "%s · Demos" },
+    description: t("intro"),
+    other: {
+      // Follow the text size the user chose in their phone or computer settings.
+      "text-scale": "scale",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
@@ -29,10 +40,23 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="fr"
+      lang={defaultLocale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <NextIntlClientProvider>
+          <SkipLink />
+          <SiteHeader />
+          <main
+            id="contenu"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-5xl flex-1 px-6 py-12 focus:outline-none"
+          >
+            {children}
+          </main>
+          <SiteFooter />
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

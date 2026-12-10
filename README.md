@@ -26,6 +26,7 @@ think, but they do not bind any public body.
 | Language   | TypeScript                                    |
 | Web app    | Next.js (App Router), installable as a PWA    |
 | Styling    | Tailwind CSS                                  |
+| Languages  | next-intl, French texts in `messages/fr.json` |
 | Database   | PostgreSQL 18 with Drizzle ORM                |
 | Login      | Better Auth with email and phone codes (soon) |
 | Code style | ESLint and Prettier                           |
@@ -61,6 +62,7 @@ INSEE's [Code officiel géographique 2026](data/cog-2026/README.md).
 | `pnpm build`       | Builds the app for production                    |
 | `pnpm lint`        | Checks the code with ESLint                      |
 | `pnpm test`        | Runs the tests with Vitest                       |
+| `pnpm test:e2e`    | Checks pages and accessibility in a browser      |
 | `pnpm typecheck`   | Checks the TypeScript types                      |
 | `pnpm format`      | Formats every file with Prettier                 |
 | `pnpm db:up`       | Starts the local database in Docker              |
