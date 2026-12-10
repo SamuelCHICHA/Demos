@@ -10,6 +10,11 @@ import { areas, rulebookRules } from "./schema";
  * Safe to run several times: existing rows are updated, not duplicated.
  */
 export async function seed() {
+  await seedRulebook();
+  await seedAreas();
+}
+
+export async function seedRulebook() {
   await db
     .insert(rulebookRules)
     .values(rulebook)
@@ -20,13 +25,18 @@ export async function seed() {
         description: sql`excluded.description`,
         updatedAt: sql`now()`,
       },
+      // Leave rules that have not changed untouched.
+      setWhere: sql`(${rulebookRules.title}, ${rulebookRules.description})
+        is distinct from (excluded.title, excluded.description)`,
     });
 
   console.log(`Seeded ${rulebook.length} rulebook rules.`);
+}
 
+export async function seedAreas() {
   const franceAreas = buildFranceAreas();
   // Insert in batches to stay well under PostgreSQL's parameter limit.
-  const batchSize = 2000;
+  const batchSize = 5000;
   await db.transaction(async (tx) => {
     for (let start = 0; start < franceAreas.length; start += batchSize) {
       await tx
@@ -39,6 +49,10 @@ export async function seed() {
             path: sql`excluded.path`,
             updatedAt: sql`now()`,
           },
+          // Only rewrite areas that changed, such as a renamed commune.
+          // Re-running the seed then writes almost nothing.
+          setWhere: sql`(${areas.name}, ${areas.path})
+            is distinct from (excluded.name, excluded.path)`,
         });
     }
   });

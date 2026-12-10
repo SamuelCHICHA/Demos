@@ -1,12 +1,15 @@
+import { count } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // These tests need a running database. Locally: `pnpm db:up && pnpm db:migrate`.
 describe.skipIf(!process.env.DATABASE_URL)("areas tree", async () => {
-  const { client } = await import("./index");
-  const { seed } = await import("./seed");
+  const { client, db } = await import("./index");
+  const { areas } = await import("./schema");
+  const { seedAreas } = await import("./seed");
   const { countAreasInside, getAreaWithAncestors } = await import("./areas");
 
-  beforeAll(() => seed(), 60_000);
+  // Loading about 35,000 areas takes a few seconds, more on a slow machine.
+  beforeAll(() => seedAreas(), 60_000);
   afterAll(() => client.end());
 
   it("gives a Paris resident every level, from the world to their commune", async () => {
@@ -46,4 +49,11 @@ describe.skipIf(!process.env.DATABASE_URL)("areas tree", async () => {
       "Ajaccio",
     ]);
   });
+
+  it("can load the areas again without creating duplicates", async () => {
+    await seedAreas();
+    const [{ total }] = await db.select({ total: count() }).from(areas);
+
+    expect(total).toBe(34997);
+  }, 60_000);
 });

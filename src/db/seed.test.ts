@@ -5,10 +5,10 @@ import { rulebook } from "./rulebook";
 
 // These tests need a running database. Locally: `pnpm db:up && pnpm db:migrate`.
 // In CI, a PostgreSQL service is started for them.
-describe.skipIf(!process.env.DATABASE_URL)("database seed", async () => {
+describe.skipIf(!process.env.DATABASE_URL)("rulebook seed", async () => {
   const { client, db } = await import("./index");
   const { rulebookRules } = await import("./schema");
-  const { seed } = await import("./seed");
+  const { seedRulebook: seed } = await import("./seed");
 
   afterAll(() => client.end());
 
