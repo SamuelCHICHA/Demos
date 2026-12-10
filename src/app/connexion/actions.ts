@@ -5,13 +5,23 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { allowAttempt, clientIp } from "@/lib/rate-limit";
 
 export type SignInState =
-  | { step: "email"; email?: string; error?: "invalidEmail" | "unexpected" }
+  | {
+      step: "email";
+      email?: string;
+      error?: "invalidEmail" | "tooManyCodes" | "unexpected";
+    }
   | {
       step: "code";
       email: string;
-      error?: "invalidCode" | "tooManyAttempts" | "expired" | "unexpected";
+      error?:
+        | "invalidCode"
+        | "tooManyAttempts"
+        | "expired"
+        | "tooManyCodes"
+        | "unexpected";
     };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -34,6 +44,16 @@ export async function signInAction(
   }
 
   if (intent === "send-code") {
+    // At most 3 codes a minute from one IP address, and 5 an hour for one
+    // email address, so nobody can flood an inbox.
+    const ip = await clientIp();
+    const allowed =
+      (!ip || (await allowAttempt(`email-code:ip:${ip}`, 3, 60))) &&
+      (await allowAttempt(`email-code:email:${email}`, 5, 60 * 60));
+    if (!allowed) {
+      const step = formData.get("step") === "code" ? "code" : "email";
+      return { step, email, error: "tooManyCodes" };
+    }
     try {
       await auth.api.sendVerificationOTP({
         body: { email, type: "sign-in" },

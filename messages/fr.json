@@ -47,7 +47,8 @@
       "invalidCode": "Ce code est incorrect. Vérifiez les 6 chiffres et réessayez.",
       "expired": "Ce code a expiré. Demandez-en un nouveau.",
       "tooManyAttempts": "Trop d’essais avec ce code. Demandez-en un nouveau.",
-      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants.",
+      "tooManyCodes": "Trop de codes demandés. Patientez quelques minutes avant de réessayer."
     }
   },
   "AccountPage": {

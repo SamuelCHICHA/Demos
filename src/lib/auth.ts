@@ -19,18 +19,28 @@ export const auth = betterAuth({
   rateLimit: {
     enabled: process.env.NODE_ENV === "production",
     storage: "database",
-    customRules: {
-      // At most 3 codes per minute from the same address.
-      "/email-otp/send-verification-otp": { window: 60, max: 3 },
-    },
   },
+  // Codes are only sent and checked by the app's own forms (server
+  // actions, which apply their own limits), never through the public API.
+  disabledPaths: [
+    "/email-otp/send-verification-otp",
+    "/email-otp/check-verification-otp",
+    "/email-otp/verify-email",
+    "/sign-in/email-otp",
+    "/email-otp/request-password-reset",
+    "/forget-password/email-otp",
+    "/email-otp/reset-password",
+    "/email-otp/request-email-change",
+    "/email-otp/change-email",
+  ],
   plugins: [
     // No passwords: people sign in, or sign up, with a code sent by email.
     emailOTP({
       otpLength: 6,
       expiresIn: 60 * 10,
       allowedAttempts: 5,
-      storeOTP: "hashed",
+      // Encrypted with the app secret: a hash of a 6-digit code is easy to reverse.
+      storeOTP: "encrypted",
       async sendVerificationOTP({ email, otp }) {
         // Not awaited, so the response time does not reveal anything.
         sendEmail(signInCodeEmail(email, otp)).catch((error: unknown) => {

@@ -71,6 +71,7 @@ export function SignInForm() {
       ) : (
         <>
           <input type="hidden" name="email" value={state.email} />
+          <input type="hidden" name="step" value="code" />
           <p role="status">{t("codeSent", { email: state.email })}</p>
           <div className="flex flex-col gap-2">
             <label htmlFor="code" className="font-medium">
