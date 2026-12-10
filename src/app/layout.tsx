@@ -25,6 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("HomePage");
 
   return {
+    // Turns the addresses in shared-link previews into full addresses.
+    metadataBase: new URL(
+      process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+    ),
     title: { default: "Demos", template: "%s · Demos" },
     description: t("intro"),
     other: {

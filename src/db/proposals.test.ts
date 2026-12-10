@@ -6,7 +6,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DraftInput } from "../lib/proposal-draft";
 import { setHomeArea } from "./home-areas";
 import { db } from "./index";
-import { getDraft, listDrafts, saveDraft } from "./proposals";
+import {
+  countProposals,
+  getDraft,
+  getDraftPreview,
+  getPublishedProposal,
+  listDrafts,
+  listProposals,
+  publishDraft,
+  saveDraft,
+} from "./proposals";
 import { user } from "./schema";
 import { seedAreas } from "./seed";
 
@@ -93,5 +102,69 @@ describe.skipIf(!process.env.DATABASE_URL)("proposal drafts", () => {
       areaLevel: "commune",
     });
     expect(await listDrafts(other)).toEqual([]);
+  });
+
+  it("publishes a draft, which anyone can then read", async () => {
+    const created = await saveDraft(author, {
+      ...draft,
+      title: "Des bancs à l’ombre près des écoles",
+      category: "education",
+      durationDays: 14,
+    });
+    if (!created.ok) throw new Error("not saved");
+    expect(await getPublishedProposal(created.id)).toBeNull();
+    expect(await getDraftPreview(author, created.id)).not.toBeNull();
+
+    expect(await publishDraft(other, created.id)).toEqual({
+      ok: false,
+      error: "notFound",
+    });
+    const now = new Date("2027-01-04T10:00:00Z");
+    expect(await publishDraft(author, created.id, now)).toEqual({ ok: true });
+
+    const published = await getPublishedProposal(created.id);
+    expect(published).toMatchObject({
+      status: "framing",
+      publishedAt: now,
+      endsAt: new Date("2027-01-18T10:00:00Z"),
+      areaName: "Paris",
+    });
+    // Published proposals are no longer drafts: they can't be edited.
+    expect(await getDraft(author, created.id)).toBeNull();
+    expect(await saveDraft(author, draft, created.id)).toEqual({
+      ok: false,
+      error: "notFound",
+    });
+    expect(await publishDraft(author, created.id)).toEqual({
+      ok: false,
+      error: "notFound",
+    });
+
+    const feed = await listProposals({ area: "commune:75056" });
+    expect(feed.map((proposal) => proposal.id)).toContain(created.id);
+    const found = await listProposals({
+      area: "commune:75056",
+      search: "BANCS ombre ecoles",
+      category: "education",
+      stage: "framing",
+    });
+    expect(found.map((proposal) => proposal.id)).toEqual([created.id]);
+    for (const query of [
+      { search: "fontaines" },
+      { category: "health" as const },
+      { stage: "voting" as const },
+    ]) {
+      const none = await listProposals({ area: "commune:75056", ...query });
+      expect(none.map((proposal) => proposal.id)).not.toContain(created.id);
+    }
+    expect(
+      (await listProposals({ area: "country:FR" })).map((p) => p.id),
+    ).not.toContain(created.id);
+
+    const counts = await countProposals(["commune:75056", "world:WORLD"], {
+      search: "BANCS ombre ecoles",
+    });
+    expect(counts.get("commune:75056")).toBeGreaterThanOrEqual(1);
+    expect(counts.get("world:WORLD")).toBe(0);
   });
 });

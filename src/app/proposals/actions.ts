@@ -1,8 +1,9 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { saveDraft } from "@/db/proposals";
+import { publishDraft, saveDraft } from "@/db/proposals";
 import {
   type DraftErrors,
   type DraftValues,
@@ -56,4 +57,48 @@ export async function saveDraftAction(
     return { error: result.error, values };
   }
   redirect(`/proposals/drafts?saved=${result.id}`);
+}
+
+export type PublishState = {
+  error?:
+    "notConfirmed" | "notYourArea" | "notFound" | "tooMany" | "unexpected";
+};
+
+/** At most this many publications a day for each person. */
+const PUBLICATIONS_PER_DAY = 5;
+
+export async function publishDraftAction(
+  _previous: PublishState,
+  formData: FormData,
+): Promise<PublishState> {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  if (!session.user.phoneNumberVerified) redirect("/account/phone");
+
+  const idValue = String(formData.get("id") ?? "");
+  if (!/^\d{1,9}$/.test(idValue)) return { error: "notFound" };
+  const id = Number(idValue);
+  if (formData.get("confirm") !== "on") return { error: "notConfirmed" };
+
+  let result: Awaited<ReturnType<typeof publishDraft>>;
+  try {
+    if (
+      !(await allowAttempt(
+        `publish:${session.user.id}`,
+        PUBLICATIONS_PER_DAY,
+        86_400,
+      ))
+    ) {
+      return { error: "tooMany" };
+    }
+    result = await publishDraft(session.user.id, id);
+  } catch (error) {
+    console.error("Could not publish a proposal", error);
+    return { error: "unexpected" };
+  }
+  if (!result.ok) return { error: result.error };
+
+  // The public page may have been cached as "not found" before.
+  updateTag(`proposal:${id}`);
+  redirect(`/proposals/${id}`);
 }
