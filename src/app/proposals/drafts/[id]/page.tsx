@@ -29,13 +29,13 @@ async function EditDraft({ params }: { params: Promise<{ id: string }> }) {
 
 export default async function EditDraftPage({
   params,
-}: PageProps<"/propositions/brouillons/[id]">) {
+}: PageProps<"/proposals/drafts/[id]">) {
   const t = await getTranslations("DraftForm");
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <Link
-        href="/propositions/brouillons"
+        href="/proposals/drafts"
         className="self-start underline underline-offset-4"
       >
         {t("back")}

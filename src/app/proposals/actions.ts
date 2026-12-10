@@ -27,8 +27,8 @@ export async function saveDraftAction(
   formData: FormData,
 ): Promise<DraftState> {
   const session = await getSession();
-  if (!session) redirect("/connexion");
-  if (!session.user.phoneNumberVerified) redirect("/compte/telephone");
+  if (!session) redirect("/sign-in");
+  if (!session.user.phoneNumberVerified) redirect("/account/phone");
 
   const values = readDraftValues(formData);
   const idValue = String(formData.get("id") ?? "");
@@ -52,8 +52,8 @@ export async function saveDraftAction(
 
   if (!result.ok) {
     // Someone else's draft, or one already published: back to the list.
-    if (result.error === "notFound") redirect("/propositions/brouillons");
+    if (result.error === "notFound") redirect("/proposals/drafts");
     return { error: result.error, values };
   }
-  redirect(`/propositions/brouillons?enregistre=${result.id}`);
+  redirect(`/proposals/drafts?saved=${result.id}`);
 }

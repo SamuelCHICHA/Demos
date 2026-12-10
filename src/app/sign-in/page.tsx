@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Sends people who are already signed in to their account page. */
 async function RedirectIfSignedIn() {
-  if (await getSession()) redirect("/compte");
+  if (await getSession()) redirect("/account");
   return null;
 }
 

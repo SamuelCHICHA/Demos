@@ -97,7 +97,7 @@ export async function signInAction(
   }
 
   // New accounts go straight to confirming their phone number.
-  redirect(phoneVerified ? "/compte" : "/compte/telephone");
+  redirect(phoneVerified ? "/account" : "/account/phone");
 }
 
 export async function signOutAction() {

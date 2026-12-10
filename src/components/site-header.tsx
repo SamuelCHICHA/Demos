@@ -25,7 +25,7 @@ export function SiteHeader() {
               <NavLink href="/">{t("nav.home")}</NavLink>
             </li>
             <li>
-              <NavLink href="/regles">{t("nav.rules")}</NavLink>
+              <NavLink href="/rules">{t("nav.rules")}</NavLink>
             </li>
             <li>
               <Suspense

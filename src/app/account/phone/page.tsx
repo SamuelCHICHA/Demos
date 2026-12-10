@@ -15,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Only signed-in people without a confirmed number can use this page. */
 async function Guard() {
   const session = await getSession();
-  if (!session) redirect("/connexion");
-  if (session.user.phoneNumberVerified) redirect("/compte");
+  if (!session) redirect("/sign-in");
+  if (session.user.phoneNumberVerified) redirect("/account");
   return null;
 }
 

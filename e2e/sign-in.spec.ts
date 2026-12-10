@@ -9,9 +9,9 @@ import {
 test("visitors are asked to sign in before seeing their account", async ({
   page,
 }) => {
-  await page.goto("/compte");
+  await page.goto("/account");
 
-  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page).toHaveURL(/\/sign-in$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Se connecter" }),
   ).toBeVisible();
@@ -22,7 +22,7 @@ test("someone can sign up, sign in with a code and sign out", async ({
 }, testInfo) => {
   const email = uniqueEmail(testInfo);
 
-  await page.goto("/connexion");
+  await page.goto("/sign-in");
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByRole("button", { name: "Recevoir un code" }).click();
 
@@ -44,7 +44,7 @@ test("someone can sign up, sign in with a code and sign out", async ({
   await page.getByRole("button", { name: "Se connecter" }).click();
 
   // New accounts are asked to confirm a phone number first.
-  await expect(page).toHaveURL(/\/compte\/telephone$/);
+  await expect(page).toHaveURL(/\/account\/phone$/);
 
   await page.getByRole("link", { name: "Mon compte" }).click();
   await expect(page.getByText(email)).toBeVisible();

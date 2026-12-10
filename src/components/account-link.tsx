@@ -12,8 +12,8 @@ export async function AccountLink() {
   ]);
 
   return session ? (
-    <NavLink href="/compte">{t("account")}</NavLink>
+    <NavLink href="/account">{t("account")}</NavLink>
   ) : (
-    <NavLink href="/connexion">{t("signIn")}</NavLink>
+    <NavLink href="/sign-in">{t("signIn")}</NavLink>
   );
 }

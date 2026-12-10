@@ -15,19 +15,19 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Drafts({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string | string[] }>;
+  searchParams: Promise<{ saved?: string | string[] }>;
 }) {
   const author = await getAuthor();
   if (!author.ready) return <AuthorNeeds needs={author.needs} />;
 
-  const [drafts, { enregistre }, t, tForm, format] = await Promise.all([
+  const [drafts, { saved: savedId }, t, tForm, format] = await Promise.all([
     listDrafts(author.userId),
     searchParams,
     getTranslations("DraftsPage"),
     getTranslations("DraftForm"),
     getFormatter(),
   ]);
-  const saved = drafts.some((draft) => String(draft.id) === enregistre);
+  const saved = drafts.some((draft) => String(draft.id) === savedId);
 
   return (
     <>
@@ -37,7 +37,7 @@ async function Drafts({
         </p>
       )}
       <Link
-        href="/propositions/nouvelle"
+        href="/proposals/new"
         className="bg-foreground text-background inline-flex min-h-11 items-center self-start rounded-md px-4 font-medium"
       >
         {t("new")}
@@ -52,7 +52,7 @@ async function Drafts({
               className="flex flex-col gap-1 rounded-md border border-current/30 p-4"
             >
               <Link
-                href={`/propositions/brouillons/${draft.id}`}
+                href={`/proposals/drafts/${draft.id}`}
                 className="text-lg font-medium underline underline-offset-4"
               >
                 {draft.title}
@@ -82,7 +82,7 @@ async function Drafts({
 
 export default async function DraftsPage({
   searchParams,
-}: PageProps<"/propositions/brouillons">) {
+}: PageProps<"/proposals/drafts">) {
   const t = await getTranslations("DraftsPage");
 
   return (

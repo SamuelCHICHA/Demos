@@ -9,7 +9,7 @@ import { getHomeArea } from "@/db/home-areas";
 import { formatPhone } from "@/lib/phone";
 import { getSession } from "@/lib/session";
 
-import { signOutAction } from "../connexion/actions";
+import { signOutAction } from "../sign-in/actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("AccountPage");
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function AccountDetails() {
   const session = await getSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect("/sign-in");
   const [t, home] = await Promise.all([
     getTranslations("AccountPage"),
     getHomeArea(session.user.id),
@@ -32,13 +32,13 @@ async function AccountDetails() {
       )}
       <p>{home ? t("commune", { name: home.name }) : t("communeMissing")}</p>
       <Link
-        href="/compte/profil"
+        href="/account/profile"
         className="self-start font-medium underline underline-offset-4"
       >
         {t("editProfile")}
       </Link>
       <Link
-        href="/propositions/brouillons"
+        href="/proposals/drafts"
         className="self-start font-medium underline underline-offset-4"
       >
         {t("drafts")}
@@ -51,7 +51,7 @@ async function AccountDetails() {
         <div className="flex flex-col gap-3 rounded-md border border-current/30 p-4">
           <p>{t("phoneMissing")}</p>
           <Link
-            href="/compte/telephone"
+            href="/account/phone"
             className="font-medium underline underline-offset-4"
           >
             {t("verifyPhone")}

@@ -18,7 +18,7 @@ export type Author =
  */
 export async function getAuthor(): Promise<Author> {
   const session = await getSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect("/sign-in");
   if (!session.user.phoneNumberVerified)
     return { ready: false, needs: "phone" };
 
@@ -46,7 +46,7 @@ export async function AuthorNeeds({ needs }: { needs: "phone" | "commune" }) {
     <div className="flex flex-col gap-3 rounded-md border border-current/30 p-4">
       <p>{t(needs)}</p>
       <Link
-        href={needs === "phone" ? "/compte/telephone" : "/compte/profil"}
+        href={needs === "phone" ? "/account/phone" : "/account/profile"}
         className="self-start font-medium underline underline-offset-4"
       >
         {t(needs === "phone" ? "phoneLink" : "communeLink")}

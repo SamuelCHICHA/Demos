@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function Profile() {
   const session = await getSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect("/sign-in");
   const [home, t] = await Promise.all([
     getHomeArea(session.user.id),
     getTranslations("ProfilePage"),

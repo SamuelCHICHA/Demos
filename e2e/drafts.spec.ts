@@ -14,16 +14,16 @@ const body =
 test("visitors are asked to sign in before writing a proposal", async ({
   page,
 }) => {
-  await page.goto("/propositions/nouvelle");
+  await page.goto("/proposals/new");
 
-  await expect(page).toHaveURL(/\/connexion$/);
+  await expect(page).toHaveURL(/\/sign-in$/);
 });
 
 test("writing a proposal needs a confirmed phone number", async ({
   page,
 }, testInfo) => {
   await signUp(page, uniqueEmail(testInfo));
-  await page.goto("/propositions/nouvelle");
+  await page.goto("/proposals/new");
 
   await expect(
     page.getByText("Confirmez votre numéro de téléphone pour pouvoir écrire"),
@@ -31,18 +31,18 @@ test("writing a proposal needs a confirmed phone number", async ({
   await page
     .getByRole("link", { name: "Confirmer mon numéro de téléphone" })
     .click();
-  await expect(page).toHaveURL(/\/compte\/telephone$/);
+  await expect(page).toHaveURL(/\/account\/phone$/);
 });
 
 test("a citizen writes a draft, then edits it", async ({ page }, testInfo) => {
   await signUpWithPhone(page, uniqueEmail(testInfo));
 
   // The levels come from the commune, so it is asked for first.
-  await page.goto("/propositions/nouvelle");
+  await page.goto("/proposals/new");
   await page.getByRole("link", { name: "Choisir ma commune" }).click();
   await chooseCommune(page, "Paris", /^Paris Paris/);
 
-  await page.goto("/propositions/nouvelle");
+  await page.goto("/proposals/new");
   await expect(page).toHaveTitle("Nouvelle proposition · Demos");
   const levels = page.getByRole("group", { name: "Niveau" });
   await expect(levels.getByRole("radio")).toHaveCount(6);
@@ -58,7 +58,7 @@ test("a citizen writes a draft, then edits it", async ({ page }, testInfo) => {
   await page.getByLabel("Durée en jours").fill("14");
   await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
 
-  await expect(page).toHaveURL(/\/propositions\/brouillons\?enregistre=\d+$/);
+  await expect(page).toHaveURL(/\/proposals\/drafts\?saved=\d+$/);
   await expect(page.getByRole("status")).toHaveText(
     "Votre brouillon est enregistré.",
   );
@@ -98,7 +98,7 @@ test("the server's checks point to the field to fix", async ({
 }, testInfo) => {
   await signUpWithPhone(page, uniqueEmail(testInfo));
   await chooseCommune(page, "Lyon", /^Lyon Rhône/);
-  await page.goto("/propositions/nouvelle");
+  await page.goto("/proposals/new");
 
   await page.getByLabel("Titre").fill("Trop court");
   await page.getByLabel("Texte complet").fill(body);

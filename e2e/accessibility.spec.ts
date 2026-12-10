@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 
 const pages = [
   { name: "home", path: "/" },
-  { name: "rules", path: "/regles" },
-  { name: "sign-in", path: "/connexion" },
+  { name: "rules", path: "/rules" },
+  { name: "sign-in", path: "/sign-in" },
   { name: "not found", path: "/cette-page-n-existe-pas" },
 ];
 
@@ -31,7 +31,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("the page is in French with a title", async ({ page }) => {
-  await page.goto("/regles");
+  await page.goto("/rules");
 
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page).toHaveTitle("Règles de la communauté · Demos");
@@ -56,7 +56,7 @@ test("keyboard users can skip straight to the content", async ({
 });
 
 test("the navigation marks the current page", async ({ page }) => {
-  await page.goto("/regles");
+  await page.goto("/rules");
   const nav = page.getByRole("navigation", { name: "Navigation principale" });
 
   await expect(
