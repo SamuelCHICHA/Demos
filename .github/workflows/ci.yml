@@ -42,7 +42,8 @@ jobs:
       # Throwaway values for the test run only, never used in production.
       BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
       BETTER_AUTH_URL: http://localhost:3100
-      SMTP_URL: smtp://localhost:1025
+      SMTP_URL: smtp://127.0.0.1:1025
+      SMS_TRANSPORT: mailpit
       MAILPIT_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@v7

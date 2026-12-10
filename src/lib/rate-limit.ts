@@ -39,8 +39,15 @@ export async function allowAttempt(
   return (row?.count ?? 1) <= max;
 }
 
-/** The visitor's IP address, when the hosting platform provides it. */
+/**
+ * The visitor's IP address, when the hosting platform provides it.
+ *
+ * Browser tests run every visitor from the same machine, so they turn
+ * limits by IP address off with RATE_LIMIT_BY_IP=off. Limits by email
+ * address, phone number and account still apply.
+ */
 export async function clientIp(): Promise<string | null> {
+  if (process.env.RATE_LIMIT_BY_IP === "off") return null;
   const forwarded = (await headers()).get("x-forwarded-for");
   return forwarded?.split(",")[0]?.trim() || null;
 }

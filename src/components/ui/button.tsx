@@ -18,6 +18,11 @@ const variants = {
 /**
  * The app's button, built on React Aria so it works the same with a mouse,
  * a keyboard, a touch screen and a screen reader.
+ *
+ * In forms that change step or page when they succeed, use isDisabled while
+ * waiting rather than isPending: React Aria's pending announcement points to
+ * the button, which is gone by then (axe reports it). The form's own status
+ * or error message is announced instead.
  */
 export function Button({ variant = "primary", ...props }: ButtonProps) {
   return (

@@ -71,11 +71,16 @@ export async function signInAction(
   }
 
   const otp = String(formData.get("code") ?? "").replace(/\s/g, "");
+  let phoneVerified = false;
   try {
-    await auth.api.signInEmailOTP({
+    const { user } = await auth.api.signInEmailOTP({
       body: { email, otp },
       headers: await headers(),
     });
+    // The returned type leaves out fields added by the phone plugin.
+    phoneVerified = Boolean(
+      (user as { phoneNumberVerified?: boolean | null }).phoneNumberVerified,
+    );
   } catch (error) {
     if (error instanceof APIError) {
       const code = (error.body as { code?: string } | undefined)?.code;
@@ -91,7 +96,8 @@ export async function signInAction(
     return { step: "code", email, error: "unexpected" };
   }
 
-  redirect("/compte");
+  // New accounts go straight to confirming their phone number.
+  redirect(phoneVerified ? "/compte" : "/compte/telephone");
 }
 
 export async function signOutAction() {

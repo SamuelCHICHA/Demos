@@ -20,7 +20,12 @@ export default defineConfig({
     command: `pnpm start --port ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
-    env: { BETTER_AUTH_URL: `http://localhost:${port}` },
+    env: {
+      BETTER_AUTH_URL: `http://localhost:${port}`,
+      SMS_TRANSPORT: "mailpit",
+      // Every test visitor shares one IP address.
+      RATE_LIMIT_BY_IP: "off",
+    },
     timeout: 60_000,
   },
 });

@@ -94,3 +94,5 @@ our [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
 The app sends no real emails locally. Mailpit, started by `pnpm db:up`,
 catches them all: open http://localhost:8025 to read the sign-in codes.
+No SMS provider is chosen yet, so with `SMS_TRANSPORT=mailpit` text messages
+arrive there too, addressed to `<number>@sms.localhost`.

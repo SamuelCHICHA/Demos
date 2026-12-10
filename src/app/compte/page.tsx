@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
+import { formatPhone } from "@/lib/phone";
 import { getSession } from "@/lib/session";
 
 import { signOutAction } from "../connexion/actions";
@@ -21,6 +24,21 @@ async function AccountDetails() {
   return (
     <>
       <p>{t("signedInAs", { email: session.user.email })}</p>
+      {session.user.phoneNumberVerified && session.user.phoneNumber ? (
+        <p>
+          {t("phoneVerified", { phone: formatPhone(session.user.phoneNumber) })}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-3 rounded-md border border-current/30 p-4">
+          <p>{t("phoneMissing")}</p>
+          <Link
+            href="/compte/telephone"
+            className="font-medium underline underline-offset-4"
+          >
+            {t("verifyPhone")}
+          </Link>
+        </div>
+      )}
       <form action={signOutAction}>
         <Button type="submit" variant="secondary">
           {t("signOut")}
