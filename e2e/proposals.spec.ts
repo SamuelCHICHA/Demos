@@ -153,6 +153,7 @@ test("people of the area co-sign a proposal, and can change their mind", async (
   await expect(page.getByText("Ceci est un aperçu")).toBeHidden();
   const proposalUrl = page.url();
 
+  await expect(page.getByText("Vote final à partir du")).toBeVisible();
   const support = page.getByRole("region", { name: "Soutiens" });
   await expect(support).toContainText("Aucun soutien sur 25 nécessaires");
   await expect(support).toContainText("Vous avez écrit cette proposition");
@@ -202,4 +203,13 @@ test("people of the area co-sign a proposal, and can change their mind", async (
     }),
   ).toBeVisible();
   await neighbourContext.close();
+});
+
+test("only the scheduler can run the lifecycle engine", async ({ request }) => {
+  const anonymous = await request.post("/api/lifecycle");
+  expect(anonymous.status()).toBe(401);
+  const guessed = await request.post("/api/lifecycle", {
+    headers: { authorization: "Bearer devine" },
+  });
+  expect(guessed.status()).toBe(401);
 });

@@ -103,7 +103,8 @@ export const proposalCategory = pgEnum(
 
 /**
  * Where a proposal is in its life: a private draft, then the stages of the
- * plan (framing, building, final vote, result).
+ * plan (framing, building, final vote, result). A proposal that has not
+ * qualified when its final vote should open is closed instead.
  */
 export const proposalStatus = pgEnum("proposal_status", [
   "draft",
@@ -111,6 +112,7 @@ export const proposalStatus = pgEnum("proposal_status", [
   "building",
   "voting",
   "result",
+  "closed",
 ]);
 
 /** A citizen's proposal, at the level and area where it belongs. */

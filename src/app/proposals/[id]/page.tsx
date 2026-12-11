@@ -7,6 +7,7 @@ import { type ReactNode, Suspense } from "react";
 import { io } from "next/cache";
 
 import { getCosignStatus } from "@/db/cosigning";
+import { finalVoteOpensAt } from "@/lib/lifecycle";
 import { getDraftPreview } from "@/db/proposals";
 import { getSession } from "@/lib/session";
 
@@ -105,6 +106,14 @@ async function ProposalView({
               <dd>
                 <time dateTime={proposal.publishedAt.toISOString()}>
                   {date(proposal.publishedAt)}
+                </time>
+              </dd>
+              <dt className="text-muted">{t("finalVote")}</dt>
+              <dd>
+                <time
+                  dateTime={finalVoteOpensAt(proposal.endsAt).toISOString()}
+                >
+                  {date(finalVoteOpensAt(proposal.endsAt))}
                 </time>
               </dd>
               <dt className="text-muted">{t("endsAt")}</dt>

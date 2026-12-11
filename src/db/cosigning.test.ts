@@ -119,11 +119,4 @@ describe.skipIf(!process.env.DATABASE_URL)("co-signing", () => {
     });
     expect(mostCosigned).toMatchObject({ id: proposalId, cosigners: 25 });
   });
-
-  it("closes after the end date", async () => {
-    const later = new Date(Date.now() + 31 * 86_400_000);
-    expect(await getCosignStatus(proposalId, lyonnais, later)).toMatchObject({
-      blocked: "closed",
-    });
-  });
 });

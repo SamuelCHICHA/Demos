@@ -141,6 +141,8 @@ export async function cosignAction(
   }
   if (!result.ok) return { error: result.error };
 
+  // A proposal that just qualified changed stage: clear its cached page.
+  if (result.status.qualified) updateTag(`proposal:${idValue}`);
   // Show the new count.
   refresh();
   return { done: withdraw ? "removed" : "added" };
