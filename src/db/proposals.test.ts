@@ -140,7 +140,11 @@ describe.skipIf(!process.env.DATABASE_URL)("proposal drafts", () => {
       error: "notFound",
     });
 
-    const feed = await listProposals({ area: "commune:75056" });
+    // Newest first: the local database may hold many other proposals.
+    const feed = await listProposals({
+      area: "commune:75056",
+      sort: "newest",
+    });
     expect(feed.map((proposal) => proposal.id)).toContain(created.id);
     const found = await listProposals({
       area: "commune:75056",
