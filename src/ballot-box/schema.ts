@@ -1,4 +1,10 @@
-import { pgEnum, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
+import {
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+} from "drizzle-orm/pg-core";
 
 /**
  * The ballot box's own database, apart from the main one. It never holds a
@@ -30,6 +36,12 @@ export const ballots = pgTable(
     /** A hash of the voter's verification code, published with results. */
     receiptHash: text().notNull(),
     castBy: castBy().notNull().default("self"),
+    /**
+     * The area just below the question's area where the voter lives, for
+     * the breakdown of results (a région for a national vote). Erased once
+     * the results are frozen.
+     */
+    subArea: integer(),
   },
   (table) => [primaryKey({ columns: [table.question, table.voterKey] })],
 );

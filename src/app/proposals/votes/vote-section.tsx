@@ -63,6 +63,17 @@ export async function VoteSection({ target }: { target: VoteTarget }) {
           {target.kind === "proposal"
             ? t("closedProposal")
             : t("closedSubtext")}
+          {target.kind === "proposal" && (
+            <>
+              {" "}
+              <Link
+                href={`/proposals/${target.id}/results`}
+                className="font-medium underline underline-offset-4"
+              >
+                {t("resultsLink")}
+              </Link>
+            </>
+          )}
         </p>
       )}
       {result && (

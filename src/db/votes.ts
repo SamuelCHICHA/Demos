@@ -1,4 +1,5 @@
-import { and, count, eq, isNotNull } from "drizzle-orm";
+import { and, count, eq, isNotNull, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import {
   castBallot,
@@ -19,7 +20,13 @@ import {
 import { canTakePart, type ParticipationBlock } from "./cosigning";
 import { activeDelegators, endDelegation } from "./delegations";
 import { db } from "./index";
-import { proposals, subtexts, voteParticipations } from "./schema";
+import {
+  areas,
+  homeAreas,
+  proposals,
+  subtexts,
+  voteParticipations,
+} from "./schema";
 
 /**
  * What is voted on: a proposal's final vote, or a subtext, which is voted
@@ -116,6 +123,27 @@ export async function voteBlock(
   return canTakePart(userId, window.areaId);
 }
 
+const home = alias(areas, "home");
+const child = alias(areas, "child");
+
+/**
+ * The area just below `areaId` where `userId` lives, for the breakdown of
+ * results: their région for a national vote. Null for a commune's vote.
+ */
+export async function subAreaOf(userId: string, areaId: number) {
+  const [row] = await db
+    .select({ id: child.id })
+    .from(homeAreas)
+    .innerJoin(home, eq(home.id, homeAreas.areaId))
+    .innerJoin(areas, eq(areas.id, areaId))
+    .innerJoin(
+      child,
+      sql`${home.path} <@ ${child.path} and nlevel(${child.path}) = nlevel(${areas.path}) + 1`,
+    )
+    .where(eq(homeAreas.userId, userId));
+  return row?.id ?? null;
+}
+
 /** The day in Paris, as "2026-12-11". */
 const parisDay = (date: Date) =>
   date.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
@@ -155,7 +183,13 @@ export async function castVote(
     return { ok: false, error: "lostBallot" };
   }
 
-  const { receipt, replaced } = await castBallot({ userId, question, choice });
+  const window = await getVoteWindow(target, now);
+  const { receipt, replaced } = await castBallot({
+    userId,
+    question,
+    choice,
+    subArea: window && (await subAreaOf(userId, window.areaId)),
+  });
   await db
     .insert(voteParticipations)
     .values({ userId, question, votedOn: parisDay(now), byDelegate: false })
@@ -189,6 +223,7 @@ async function castForDelegators(
       question,
       choice,
       castBy: "delegate",
+      subArea: await subAreaOf(delegatorId, window.areaId),
     });
     if (written) {
       await db

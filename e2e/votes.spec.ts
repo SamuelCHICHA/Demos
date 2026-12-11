@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { qualifySubtext, startCoWriting, startFinalVote } from "./database";
+import {
+  endFinalVote,
+  qualifySubtext,
+  startCoWriting,
+  startFinalVote,
+} from "./database";
 import {
   chooseCommune,
   expectNoAccessibilityProblemsInBothThemes,
@@ -93,6 +98,7 @@ test("people vote on an amendment, then on the final text, in secret", async ({
   await change.click();
   await expect(saved).toContainText("Votre vote est changé.");
   await expect(saved).not.toContainText(firstCode);
+  const subtextCode = (await saved.textContent())!.match(RECEIPT)![0];
   await expect(voterVote).toContainText("1 personne a voté.");
 
   // The final vote opens: the amendment's vote is closed and counted.
@@ -106,7 +112,66 @@ test("people vote on an amendment, then on the final text, in secret", async ({
   await finalVote.getByRole("radio", { name: "Abstention" }).check();
   await finalVote.getByRole("button", { name: "Voter" }).click();
   await expect(finalVote.getByRole("status")).toContainText(RECEIPT);
+  const finalCode = (await finalVote.getByRole("status").textContent())!.match(
+    RECEIPT,
+  )![0];
   await expectNoAccessibilityProblemsInBothThemes(voter);
+
+  // The vote ends and the lifecycle engine freezes the results.
+  await endFinalVote(proposalId);
+  const lifecycle = await voter.request.post("/api/lifecycle", {
+    headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
+  });
+  expect(lifecycle.ok()).toBe(true);
+  await voter.goto(proposalUrl);
+  await finalVote.getByRole("link", { name: "Voir les résultats" }).click();
+  await expect(voter).toHaveTitle(/^Résultats · Des bancs/);
+  const results = voter.getByRole("region", {
+    name: "Vote final",
+    exact: true,
+  });
+  await expect(results).toContainText("Proposition rejetée");
+  await expect(
+    results.getByRole("row", { name: /^Abstention 1 100/ }),
+  ).toBeVisible();
+  await expect(results).toContainText("Participation : 1 votant sur");
+  await expect(
+    voter.getByRole("region", { name: "Amendements" }),
+  ).toContainText("Aucun amendement n’a été adopté.");
+  await expect(
+    voter.getByRole("region", { name: "Empreinte et données" }),
+  ).toContainText(/[0-9a-f]{64}/);
+
+  // Each code can be checked; an unknown one is not found.
+  const check = voter.getByRole("region", { name: "Vérifier mon vote" });
+  const code = check.getByLabel("Code de vérification");
+  await code.fill(finalCode.toLowerCase());
+  await check.getByRole("button", { name: "Vérifier" }).click();
+  await expect(check.getByRole("status")).toHaveText(
+    "Ce code a été compté dans le vote final.",
+  );
+  await code.fill(subtextCode);
+  await check.getByRole("button", { name: "Vérifier" }).click();
+  await expect(check.getByRole("status")).toHaveText(
+    "Ce code a été compté dans le vote sur un amendement.",
+  );
+  await code.fill(firstCode);
+  await check.getByRole("button", { name: "Vérifier" }).click();
+  await expect(check.getByRole("status")).toContainText(
+    "Ce code ne figure pas dans les résultats",
+  );
+  await expectNoAccessibilityProblemsInBothThemes(voter);
+
+  const csv = await voter.request.get(
+    `${proposalUrl}/results/export?format=csv`,
+  );
+  expect(await csv.text()).toContain(
+    '"Vote final","Ensemble du territoire","0","0","1","Rejeté"',
+  );
+  const json = await (
+    await voter.request.get(`${proposalUrl}/results/export?format=json`)
+  ).json();
+  expect(json.finalVote.receiptHashes).toHaveLength(1);
   await voterContext.close();
 
   await page.goto(subtextUrl);

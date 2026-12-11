@@ -8,6 +8,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   smallint,
@@ -18,6 +19,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { PROPOSAL_CATEGORIES } from "../lib/proposal-categories";
+import type { Breakdown } from "../lib/results";
 
 import { user } from "./auth-schema";
 
@@ -483,4 +485,40 @@ export const delegations = pgTable(
       .on(table.delegateId)
       .where(sql`${table.endedAt} is null`),
   ],
+);
+
+/** What a vote decided. */
+export const voteOutcome = pgEnum("vote_outcome", [
+  "adopted",
+  "rejected",
+  "beaten",
+]);
+
+/**
+ * The results of a vote, frozen when it is over (see src/db/results.ts): the
+ * final vote of a proposal, or one of its subtexts. Never changed after.
+ */
+export const voteResults = pgTable(
+  "vote_results",
+  {
+    /** Like "proposal:20" or "subtext:7", as in the ballot box. */
+    question: text().primaryKey(),
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    frozenAt: timestamp({ withTimezone: true }).notNull(),
+    /** People who could vote when it closed, for the turnout. */
+    eligible: integer().notNull(),
+    forCount: integer().notNull(),
+    againstCount: integer().notNull(),
+    abstainCount: integer().notNull(),
+    outcome: voteOutcome().notNull(),
+    /** The hash of the whole set of ballots (see publishedBallots). */
+    setHash: text().notNull(),
+    /** Every verification code hash, so voters can find theirs. */
+    receiptHashes: jsonb().$type<string[]>().notNull(),
+    /** Results by sub-area, or null when there is no breakdown to show. */
+    breakdown: jsonb().$type<Breakdown>(),
+  },
+  (table) => [index("vote_results_proposal").on(table.proposalId)],
 );

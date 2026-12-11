@@ -28,6 +28,22 @@ of the whole set of ballots, so you can check that your vote was counted.
 The code doesn't say how you voted, so it can't be used to prove it to
 someone else. Changing your vote gives you a new code.
 
+## Results
+
+When a vote ends, the lifecycle engine freezes its results in the main
+database (`vote_results`): the counts, how many people could vote, what was
+adopted, every verification code hash and the hash of the whole set of
+ballots. They never change after that, and anyone can download them from the
+results page, as CSV or JSON.
+
+**Breakdown by sub-area.** Each ballot also records the area just below the
+question's area where the voter lives (their région, for a national vote).
+It is erased from the ballots as soon as the results are frozen. A sub-area
+is shown only if at least 10 people voted there; the others are merged into
+"Autres territoires", and when that group would have fewer than 10 voters,
+the smallest sub-areas shown join it, so no small group's votes can be found
+by subtraction.
+
 ## What this protects against
 
 - Someone who reads the main database, or a copy of it, learns who voted but
@@ -36,6 +52,10 @@ someone else. Changing your vote gives you a new code.
   who they are.
 
 ## Limits
+
+- While a vote is open, someone with both databases could guess the vote of
+  someone who is the only voter from their sub-area. That information is
+  erased when the results are frozen.
 
 - Someone with both databases **and** `BALLOT_KEY` can find a person's vote,
   by computing their pseudonym. In production, the key must live only in the
