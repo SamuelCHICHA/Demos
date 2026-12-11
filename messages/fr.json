@@ -726,6 +726,7 @@
       "lostBallot": "Votre vote précédent est introuvable : nous ne pouvons pas l’enregistrer à nouveau sans risquer de le compter deux fois. Contactez-nous.",
       "tooMany": "Vous avez changé votre vote beaucoup de fois. Réessayez dans une heure.",
       "unexpected": "Une erreur est survenue. Votre vote n’est pas enregistré. Réessayez dans quelques instants."
-    }
+    },
+    "legendDelegate": "Votre vote (la personne à qui vous avez confié votre vote a voté « {choice} » pour vous ; votez vous-même pour le remplacer)"
   }
 }

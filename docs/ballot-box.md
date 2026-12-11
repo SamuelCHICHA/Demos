@@ -52,3 +52,33 @@ someone else. Changing your vote gives you a new code.
 - Votes reveal political opinions, which the GDPR treats as sensitive data.
   This design needs a privacy review, following the CNIL's guidance, before
   launch.
+
+## Delegation (after the pilot)
+
+No one can delegate yet, but the data model is ready, so the ballot box
+won't need to change when it comes.
+
+- **Rules in the database.** The `delegations` table refuses delegating to
+  yourself, a second delegation at a time, a delegate carrying more than 10
+  votes besides their own, and passing votes on (a delegate can't delegate,
+  and someone who delegated can't carry votes). A trigger checks these,
+  whatever code writes the rows.
+- **How delegated votes are cast.** When a delegate votes, the ballot box
+  also casts a ballot under the pseudonym of each person who delegated to
+  them and can vote on that question, marked `cast_by = 'delegate'`. When the
+  delegate changes their vote, those ballots change too.
+- **Your own vote wins.** A ballot you cast yourself is never replaced by
+  your delegate's. Voting yourself replaces your delegate's ballot.
+- **Taking your vote back** ends the delegation and withdraws the ballots
+  your delegate cast for you on votes still open.
+
+### Who sees what
+
+| Who                         | Sees                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| You                         | Your own ballot, and whether you or your delegate cast it                         |
+| People who delegated to you | How you voted on each question where you voted for them, through their own ballot |
+| Everyone else               | Nothing about anyone's choice, only how many people voted                         |
+
+So a delegate's vote is not secret from the people whose votes they carry.
+A delegate who wants their vote to stay secret gives those votes back first.

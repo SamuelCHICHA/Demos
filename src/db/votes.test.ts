@@ -197,6 +197,7 @@ describe.skipIf(!process.env.DATABASE_URL || !process.env.BALLOT_DATABASE_URL)(
         .from(voteParticipations)
         .where(like(voteParticipations.question, `proposal:${proposalId}`));
       expect(Object.keys(rows[0]!).sort()).toEqual([
+        "byDelegate",
         "question",
         "userId",
         "votedOn",

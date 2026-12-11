@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomInt } from "node:crypto";
 
-import { and, asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq, or, sql } from "drizzle-orm";
 
 import { ballotDb } from "./index";
 import { ballots } from "./schema";
@@ -48,20 +48,28 @@ export function hashReceipt(receipt: string) {
     .digest("hex");
 }
 
+export type CastBy = (typeof ballots.castBy.enumValues)[number];
+
 /**
  * Puts the voter's ballot in the box, or replaces it. Returns a new
  * verification code: the voter alone gets it, and can later check it is
  * among the codes published with the results.
+ *
+ * With `castBy: "delegate"`, the voter's delegate votes for them (after
+ * the pilot). That never replaces a ballot the voter cast themselves:
+ * `written` is then false.
  */
 export async function castBallot({
   userId,
   question,
   choice,
+  castBy = "self",
 }: {
   userId: string;
   question: string;
   choice: Choice;
-}): Promise<{ receipt: string; replaced: boolean }> {
+  castBy?: CastBy;
+}): Promise<{ receipt: string; replaced: boolean; written: boolean }> {
   const key = voterKey(userId, question);
   const receipt = newReceipt();
   const receiptHash = hashReceipt(receipt);
@@ -69,26 +77,42 @@ export async function castBallot({
     .select({ question: ballots.question })
     .from(ballots)
     .where(and(eq(ballots.question, question), eq(ballots.voterKey, key)));
-  await ballotDb
+  const written = await ballotDb
     .insert(ballots)
-    .values({ question, voterKey: key, choice, receiptHash })
+    .values({ question, voterKey: key, choice, receiptHash, castBy })
     .onConflictDoUpdate({
       target: [ballots.question, ballots.voterKey],
-      set: { choice, receiptHash },
-    });
-  return { receipt, replaced: existing !== undefined };
+      set: { choice, receiptHash, castBy },
+      // The voter's own ballot always wins over their delegate's.
+      setWhere: or(
+        eq(ballots.castBy, "delegate"),
+        sql`excluded.cast_by = 'self'`,
+      ),
+    })
+    .returning({ question: ballots.question });
+  return {
+    receipt,
+    replaced: existing !== undefined,
+    written: written.length > 0,
+  };
 }
 
-/** The voter's current choice, for them alone, or null. */
+export type Ballot = { choice: Choice; castBy: CastBy };
+
+/**
+ * The voter's current ballot, for them alone, or null. When their delegate
+ * cast it, its choice is how their delegate voted with their vote: that is
+ * how people who delegated see their delegate's votes.
+ */
 export async function getBallot({
   userId,
   question,
 }: {
   userId: string;
   question: string;
-}): Promise<Choice | null> {
+}): Promise<Ballot | null> {
   const [row] = await ballotDb
-    .select({ choice: ballots.choice })
+    .select({ choice: ballots.choice, castBy: ballots.castBy })
     .from(ballots)
     .where(
       and(
@@ -96,7 +120,31 @@ export async function getBallot({
         eq(ballots.voterKey, voterKey(userId, question)),
       ),
     );
-  return row?.choice ?? null;
+  return row ?? null;
+}
+
+/**
+ * Takes back a ballot the voter's delegate cast for them, when they end
+ * the delegation while the vote is open. Their own ballot stays.
+ */
+export async function withdrawDelegatedBallot({
+  userId,
+  question,
+}: {
+  userId: string;
+  question: string;
+}) {
+  const removed = await ballotDb
+    .delete(ballots)
+    .where(
+      and(
+        eq(ballots.question, question),
+        eq(ballots.voterKey, voterKey(userId, question)),
+        eq(ballots.castBy, "delegate"),
+      ),
+    )
+    .returning({ question: ballots.question });
+  return removed.length > 0;
 }
 
 /** How many ballots there are for each choice. Only once the vote is over. */
