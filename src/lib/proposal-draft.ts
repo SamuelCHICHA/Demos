@@ -46,19 +46,19 @@ export function readDraftValues(formData: FormData): DraftValues {
 }
 
 /** One line of text, with runs of spaces collapsed. */
-function cleanLine(value: string) {
+export function cleanLine(value: string) {
   return value.replace(/\s+/g, " ").trim();
 }
 
 /** Several paragraphs: unified line endings, no spaces at either end. */
-function cleanText(value: string) {
+export function cleanText(value: string) {
   return value
     .replace(/\r\n?/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
-function checkLength(
+export function checkLength(
   value: string,
   { min, max }: { min: number; max: number },
 ): DraftFieldError | undefined {

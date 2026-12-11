@@ -4,15 +4,13 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 
-import { io } from "next/cache";
-
-import { getCosignStatus } from "@/db/cosigning";
 import { finalVoteOpensAt } from "@/lib/lifecycle";
 import { getDraftPreview } from "@/db/proposals";
 import { getSession } from "@/lib/session";
 
 import { getCachedProposal } from "../cached";
-import { CosignForm } from "./cosign-form";
+import { Cosigning, CosigningSkeleton } from "../cosigning";
+import { SubtextList } from "./subtexts/list";
 import { PublishForm } from "./publish-form";
 
 type Params = Promise<{ id: string }>;
@@ -56,10 +54,13 @@ type Proposal = NonNullable<Awaited<ReturnType<typeof getCachedProposal>>>;
 async function ProposalView({
   proposal,
   cosigning,
+  subtexts,
 }: {
   proposal: Proposal;
   /** Co-signing, shown after the summary once published. */
   cosigning?: ReactNode;
+  /** The subtexts, after the text once published. */
+  subtexts?: ReactNode;
 }) {
   const [t, tForm, format] = await Promise.all([
     getTranslations("ProposalPage"),
@@ -155,86 +156,9 @@ async function ProposalView({
       </section>
 
       <p className="text-muted text-sm">{t("licence")}</p>
+
+      {subtexts}
     </article>
-  );
-}
-
-/** Keeps the space of the co-signing box while it loads. */
-function CosigningSkeleton() {
-  return (
-    <div className="min-h-40 rounded-md border border-current/30" aria-hidden />
-  );
-}
-
-/** How many people co-signed, and what this person can do. Never cached. */
-async function Cosigning({ id }: { id: number }) {
-  const session = await getSession();
-  // Whether co-signing is still open depends on the time of the request.
-  await io();
-  const [status, t, format] = await Promise.all([
-    getCosignStatus(id, session?.user.id ?? null, new Date()),
-    getTranslations("ProposalPage.cosign"),
-    getFormatter(),
-  ]);
-  if (!status) return null;
-
-  const blockedLink =
-    status.blocked === "signedOut"
-      ? { href: "/sign-in", label: t("blocked.signedOutLink") }
-      : status.blocked === "phone"
-        ? { href: "/account/phone", label: t("blocked.phoneLink") }
-        : null;
-
-  return (
-    <section
-      aria-labelledby="titre-soutiens"
-      className="flex flex-col gap-3 rounded-md border border-current/30 p-4"
-    >
-      <h2 id="titre-soutiens" className="text-xl font-semibold">
-        {t("title")}
-      </h2>
-      <p id="soutiens-progression" className="font-medium">
-        {t("progress", {
-          count: status.count,
-          threshold: status.threshold,
-        })}
-      </p>
-      <progress
-        value={Math.min(status.count, status.threshold)}
-        max={status.threshold}
-        aria-labelledby="soutiens-progression"
-        className="h-3 w-full accent-current"
-      >
-        {format.number(Math.min(status.count / status.threshold, 1), {
-          style: "percent",
-        })}
-      </progress>
-      {status.qualified ? (
-        <p>{t("qualified")}</p>
-      ) : (
-        <p className="text-muted text-sm text-pretty">{t("explain")}</p>
-      )}
-      {status.blocked ? (
-        !status.qualified && (
-          <p>
-            {t(`blocked.${status.blocked}`)}
-            {blockedLink && (
-              <>
-                {" "}
-                <Link
-                  href={blockedLink.href}
-                  className="font-medium underline underline-offset-4"
-                >
-                  {blockedLink.label}
-                </Link>
-              </>
-            )}
-          </p>
-        )
-      ) : (
-        <CosignForm id={id} cosigned={status.cosigned} />
-      )}
-    </section>
   );
 }
 
@@ -249,7 +173,15 @@ async function ProposalOrPreview({ params }: { params: Params }) {
         proposal={proposal}
         cosigning={
           <Suspense fallback={<CosigningSkeleton />}>
-            <Cosigning id={proposal.id} />
+            <Cosigning
+              target={{ kind: "proposal", id: proposal.id }}
+              messages="ProposalPage.cosign"
+            />
+          </Suspense>
+        }
+        subtexts={
+          <Suspense>
+            <SubtextList proposalId={proposal.id} />
           </Suspense>
         }
       />

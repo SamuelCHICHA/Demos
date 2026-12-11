@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { type CosignBlock, setCosigned } from "@/db/cosigning";
 import { publishDraft, saveDraft } from "@/db/proposals";
+import { createSubtext, type SubtextBlock } from "@/db/subtexts";
 import {
   type DraftErrors,
   type DraftValues,
@@ -12,6 +13,12 @@ import {
   validateDraft,
 } from "@/lib/proposal-draft";
 import { allowAttempt } from "@/lib/rate-limit";
+import {
+  readSubtextValues,
+  type SubtextErrors,
+  type SubtextValues,
+  validateSubtext,
+} from "@/lib/subtext";
 import { getSession } from "@/lib/session";
 
 export type DraftState = {
@@ -121,6 +128,7 @@ export async function cosignAction(
 
   const idValue = String(formData.get("id") ?? "");
   if (!/^\d{1,9}$/.test(idValue)) return { error: "notFound" };
+  const kind = formData.get("kind") === "subtext" ? "subtext" : "proposal";
   const withdraw = formData.get("withdraw") === "true";
 
   let result: Awaited<ReturnType<typeof setCosigned>>;
@@ -134,7 +142,11 @@ export async function cosignAction(
     ) {
       return { error: "tooMany" };
     }
-    result = await setCosigned(session.user.id, Number(idValue), { withdraw });
+    result = await setCosigned(
+      session.user.id,
+      { kind, id: Number(idValue) },
+      { withdraw },
+    );
   } catch (error) {
     console.error("Could not change a co-signature", error);
     return { error: "unexpected" };
@@ -142,8 +154,56 @@ export async function cosignAction(
   if (!result.ok) return { error: result.error };
 
   // A proposal that just qualified changed stage: clear its cached page.
-  if (result.status.qualified) updateTag(`proposal:${idValue}`);
+  if (kind === "proposal" && result.status.qualified) {
+    updateTag(`proposal:${idValue}`);
+  }
   // Show the new count.
   refresh();
   return { done: withdraw ? "removed" : "added" };
+}
+
+export type SubtextState = {
+  errors?: SubtextErrors;
+  error?: SubtextBlock | "pointNotFound" | "tooMany" | "unexpected";
+  /** What was sent, so the form shows it again after an error. */
+  values?: SubtextValues;
+};
+
+/** At most this many subtexts a day for each person. */
+const SUBTEXTS_PER_DAY = 10;
+
+export async function createSubtextAction(
+  _previous: SubtextState,
+  formData: FormData,
+): Promise<SubtextState> {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+
+  const values = readSubtextValues(formData);
+  const proposalValue = String(formData.get("proposal") ?? "");
+  if (!/^\d{1,9}$/.test(proposalValue)) return { error: "notFound", values };
+  const proposalId = Number(proposalValue);
+
+  const checked = validateSubtext(values);
+  if (!checked.ok) return { errors: checked.errors, values };
+
+  let result: Awaited<ReturnType<typeof createSubtext>>;
+  try {
+    if (
+      !(await allowAttempt(
+        `subtext:${session.user.id}`,
+        SUBTEXTS_PER_DAY,
+        86_400,
+      ))
+    ) {
+      return { error: "tooMany", values };
+    }
+    result = await createSubtext(session.user.id, proposalId, checked.subtext);
+  } catch (error) {
+    console.error("Could not create a subtext", error);
+    return { error: "unexpected", values };
+  }
+  if (!result.ok) return { error: result.error, values };
+
+  redirect(`/proposals/${proposalId}/subtexts/${result.id}?created=1`);
 }

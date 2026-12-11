@@ -71,6 +71,13 @@
       "when": 1796998691573,
       "tag": "0009_closed_stage",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797000446881,
+      "tag": "0010_subtexts",
+      "breakpoints": true
     }
   ]
 }

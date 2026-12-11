@@ -181,3 +181,69 @@ export const proposalCosigners = pgTable(
     index("proposal_cosigners_user").on(table.userId),
   ],
 );
+
+/**
+ * A point of a proposal that citizens build on during co-writing, such as
+ * an article or a measure. Competing subtexts share the same point.
+ */
+export const proposalPoints = pgTable(
+  "proposal_points",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    title: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("proposal_points_proposal").on(table.proposalId)],
+);
+
+/**
+ * A line a citizen adds to a proposal during co-writing: an article, a
+ * measure or a change. Like a proposal, it needs co-signers to qualify.
+ */
+export const subtexts = pgTable(
+  "subtexts",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    pointId: integer()
+      .notNull()
+      .references(() => proposalPoints.id, { onDelete: "cascade" }),
+    authorId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The text it adds or changes. */
+    body: text().notNull(),
+    /** Why, in a few sentences. */
+    purpose: text().notNull(),
+    /** When it reached its co-signing threshold; it stays qualified after. */
+    qualifiedAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("subtexts_proposal").on(table.proposalId, table.pointId),
+    index("subtexts_author").on(table.authorId),
+  ],
+);
+
+/** Who co-signed which subtext. Like for proposals, only the count is shown. */
+export const subtextCosigners = pgTable(
+  "subtext_cosigners",
+  {
+    subtextId: integer()
+      .notNull()
+      .references(() => subtexts.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.subtextId, table.userId] }),
+    index("subtext_cosigners_user").on(table.userId),
+  ],
+);
