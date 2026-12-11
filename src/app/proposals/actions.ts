@@ -3,15 +3,24 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import {
+  addComment,
+  type CommentBlock,
+  deleteComment,
+  setUpvoted,
+} from "@/db/comments";
 import { type CosignBlock, setCosigned } from "@/db/cosigning";
 import { publishDraft, saveDraft } from "@/db/proposals";
 import { createSubtext, type SubtextBlock } from "@/db/subtexts";
 import {
   type DraftErrors,
   type DraftValues,
+  checkLength,
+  cleanText,
   readDraftValues,
   validateDraft,
 } from "@/lib/proposal-draft";
+import { COMMENT_LIMITS, type CommentTarget } from "@/lib/comments";
 import { allowAttempt } from "@/lib/rate-limit";
 import {
   readSubtextValues,
@@ -206,4 +215,126 @@ export async function createSubtextAction(
   if (!result.ok) return { error: result.error, values };
 
   redirect(`/proposals/${proposalId}/subtexts/${result.id}?created=1`);
+}
+
+export type CommentState = {
+  error?:
+    | CommentBlock
+    | CommentFieldError
+    | "parentNotFound"
+    | "own"
+    | "tooMany"
+    | "unexpected";
+  done?: boolean;
+  /** What was sent, so the form shows it again after an error. */
+  body?: string;
+};
+
+type CommentFieldError = "missing" | "tooShort" | "tooLong";
+
+/** At most this many comments an hour, and this many helpful marks. */
+const COMMENTS_PER_HOUR = 20;
+const UPVOTES_PER_HOUR = 120;
+
+/** The comment target in a form: a proposal, maybe a subtext of it. */
+function readCommentTarget(formData: FormData): CommentTarget | null {
+  const proposal = String(formData.get("proposal") ?? "");
+  const subtext = String(formData.get("subtext") ?? "");
+  if (!/^\d{1,9}$/.test(proposal)) return null;
+  if (subtext && !/^\d{1,9}$/.test(subtext)) return null;
+  return {
+    proposalId: Number(proposal),
+    subtextId: subtext ? Number(subtext) : undefined,
+  };
+}
+
+function readId(formData: FormData, name: string) {
+  const value = String(formData.get(name) ?? "");
+  return /^\d{1,9}$/.test(value) ? Number(value) : undefined;
+}
+
+export async function addCommentAction(
+  _previous: CommentState,
+  formData: FormData,
+): Promise<CommentState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+  const target = readCommentTarget(formData);
+  if (!target) return { error: "notFound" };
+  const parentValue = formData.get("parent");
+  const parentId = readId(formData, "parent");
+  if (parentValue && parentId === undefined) return { error: "parentNotFound" };
+
+  const body = cleanText(String(formData.get("body") ?? ""));
+  const lengthError = checkLength(body, COMMENT_LIMITS);
+  if (lengthError && lengthError !== "invalid") {
+    return { error: lengthError, body };
+  }
+
+  let result: Awaited<ReturnType<typeof addComment>>;
+  try {
+    if (
+      !(await allowAttempt(
+        `comment:${session.user.id}`,
+        COMMENTS_PER_HOUR,
+        3600,
+      ))
+    ) {
+      return { error: "tooMany", body };
+    }
+    result = await addComment(session.user.id, target, body, { parentId });
+  } catch (error) {
+    console.error("Could not add a comment", error);
+    return { error: "unexpected", body };
+  }
+  if (!result.ok) return { error: result.error, body };
+
+  refresh();
+  return { done: true };
+}
+
+export async function upvoteCommentAction(
+  _previous: CommentState,
+  formData: FormData,
+): Promise<CommentState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+  const id = readId(formData, "id");
+  if (id === undefined) return { error: "notFound" };
+  const remove = formData.get("remove") === "true";
+
+  try {
+    if (
+      !(await allowAttempt(`upvote:${session.user.id}`, UPVOTES_PER_HOUR, 3600))
+    ) {
+      return { error: "tooMany" };
+    }
+    const result = await setUpvoted(session.user.id, id, { remove });
+    if (!result.ok) return { error: result.error };
+  } catch (error) {
+    console.error("Could not mark a comment as helpful", error);
+    return { error: "unexpected" };
+  }
+  refresh();
+  return { done: true };
+}
+
+export async function deleteCommentAction(
+  _previous: CommentState,
+  formData: FormData,
+): Promise<CommentState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+  const id = readId(formData, "id");
+  if (id === undefined) return { error: "notFound" };
+  try {
+    if (!(await deleteComment(session.user.id, id))) {
+      return { error: "notFound" };
+    }
+  } catch (error) {
+    console.error("Could not delete a comment", error);
+    return { error: "unexpected" };
+  }
+  refresh();
+  return { done: true };
 }

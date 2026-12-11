@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   check,
   primaryKey,
   customType,
@@ -245,5 +246,59 @@ export const subtextCosigners = pgTable(
   (table) => [
     primaryKey({ columns: [table.subtextId, table.userId] }),
     index("subtext_cosigners_user").on(table.userId),
+  ],
+);
+
+/**
+ * A comment on a proposal, or on one of its subtexts when `subtextId` is
+ * set. Replies point to the comment they answer; threads have two levels.
+ */
+export const comments = pgTable(
+  "comments",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    subtextId: integer().references(() => subtexts.id, {
+      onDelete: "cascade",
+    }),
+    /** The comment this one answers; always a top-level comment. */
+    parentId: integer().references((): AnyPgColumn => comments.id, {
+      onDelete: "cascade",
+    }),
+    authorId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    body: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** Set when its author deleted it: the thread stays, the text goes. */
+    deletedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    index("comments_target").on(
+      table.proposalId,
+      table.subtextId,
+      table.parentId,
+    ),
+    index("comments_author").on(table.authorId),
+  ],
+);
+
+/** Who found which comment helpful. Only the count is shown. */
+export const commentUpvotes = pgTable(
+  "comment_upvotes",
+  {
+    commentId: integer()
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.commentId, table.userId] }),
+    index("comment_upvotes_user").on(table.userId),
   ],
 );
