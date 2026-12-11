@@ -12,6 +12,7 @@ import { getCachedProposal } from "../cached";
 import { ArgumentSection } from "../arguments/argument-section";
 import { CommentSection } from "../comments/comment-section";
 import { DebateSection } from "../debates/debate-section";
+import { VoteSection } from "../votes/vote-section";
 import { Cosigning, CosigningSkeleton } from "../cosigning";
 import { SubtextList } from "./subtexts/list";
 import { PublishForm } from "./publish-form";
@@ -175,12 +176,17 @@ async function ProposalOrPreview({ params }: { params: Params }) {
       <ProposalView
         proposal={proposal}
         cosigning={
-          <Suspense fallback={<CosigningSkeleton />}>
-            <Cosigning
-              target={{ kind: "proposal", id: proposal.id }}
-              messages="ProposalPage.cosign"
-            />
-          </Suspense>
+          <>
+            <Suspense fallback={<CosigningSkeleton />}>
+              <Cosigning
+                target={{ kind: "proposal", id: proposal.id }}
+                messages="ProposalPage.cosign"
+              />
+            </Suspense>
+            <Suspense>
+              <VoteSection target={{ kind: "proposal", id: proposal.id }} />
+            </Suspense>
+          </>
         }
         subtexts={
           <>

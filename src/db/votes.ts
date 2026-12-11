@@ -1,51 +1,112 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNotNull } from "drizzle-orm";
 
+import { castBallot, getBallot, tally } from "@/ballot-box/ballot-box";
+import { finalVoteOpensAt } from "@/lib/lifecycle";
 import {
-  castBallot,
-  type Choice,
-  CHOICES,
-  getBallot,
-} from "@/ballot-box/ballot-box";
+  pointOutcomes,
+  type SubtextOutcome,
+  type Tally,
+  VOTE_CHOICES,
+  type VoteChoice,
+} from "@/lib/votes";
 
 import { canTakePart, type ParticipationBlock } from "./cosigning";
 import { db } from "./index";
-import { proposals, voteParticipations } from "./schema";
-
-export { CHOICES, type Choice };
-
-/** What a vote is on: for now, the final vote on a proposal. */
-export const proposalQuestion = (proposalId: number) =>
-  `proposal:${proposalId}`;
-
-/** Why someone can't vote now. */
-export type VoteBlock = ParticipationBlock | "notOpen" | "closed" | "notFound";
+import { proposals, subtexts, voteParticipations } from "./schema";
 
 /**
- * Whether `userId` can vote on the proposal: during its final vote, if they
- * live in its area and confirmed their phone number.
+ * What is voted on: a proposal's final vote, or a subtext, which is voted
+ * on during co-writing so the final vote is on a stable text.
  */
-export async function voteBlock(
-  userId: string | null,
-  proposalId: number,
-  now = new Date(),
-): Promise<VoteBlock | undefined> {
-  const [proposal] = await db
+export type VoteTarget = { kind: "proposal" | "subtext"; id: number };
+
+export const questionOf = ({ kind, id }: VoteTarget) => `${kind}:${id}`;
+
+/**
+ * Where a vote stands: not open yet, waiting for co-signers (a subtext),
+ * open, or closed.
+ */
+export type VoteState = "notOpen" | "notQualified" | "open" | "closed";
+
+type VoteWindow = {
+  state: VoteState;
+  areaId: number;
+  proposalId: number;
+  opensAt: Date;
+  closesAt: Date;
+};
+
+/** When the target's vote opens and closes, and where it stands at `now`. */
+async function getVoteWindow(
+  target: VoteTarget,
+  now: Date,
+): Promise<VoteWindow | null> {
+  const [row] = await db
     .select({
+      proposalId: proposals.id,
       status: proposals.status,
       areaId: proposals.areaId,
       endsAt: proposals.endsAt,
+      qualifiedAt: subtexts.qualifiedAt,
     })
     .from(proposals)
-    .where(eq(proposals.id, proposalId));
-  if (!proposal || proposal.status === "draft" || !proposal.endsAt) {
-    return "notFound";
+    .leftJoin(
+      subtexts,
+      target.kind === "subtext"
+        ? and(eq(subtexts.id, target.id), eq(subtexts.proposalId, proposals.id))
+        : eq(subtexts.id, -1),
+    )
+    .where(
+      target.kind === "proposal"
+        ? eq(proposals.id, target.id)
+        : eq(proposals.id, subtexts.proposalId),
+    );
+  if (!row || row.status === "draft" || !row.endsAt) return null;
+  const finalVote = finalVoteOpensAt(row.endsAt);
+  const base = { areaId: row.areaId, proposalId: row.proposalId };
+
+  if (target.kind === "proposal") {
+    const state: VoteState =
+      row.status === "voting" && now < row.endsAt
+        ? "open"
+        : row.status === "framing" || row.status === "building"
+          ? "notOpen"
+          : "closed";
+    return { ...base, state, opensAt: finalVote, closesAt: row.endsAt };
   }
-  if (proposal.status === "result" || proposal.status === "closed") {
-    return "closed";
-  }
-  if (proposal.status !== "voting") return "notOpen";
-  if (proposal.endsAt <= now) return "closed";
-  return canTakePart(userId, proposal.areaId);
+
+  // A subtext's vote runs from its qualification until the final vote.
+  const coWriting = row.status === "building" && now < finalVote;
+  const state: VoteState = !coWriting
+    ? "closed"
+    : row.qualifiedAt
+      ? "open"
+      : "notQualified";
+  return {
+    ...base,
+    state,
+    opensAt: row.qualifiedAt ?? finalVote,
+    closesAt: finalVote,
+  };
+}
+
+/** Why someone can't vote now. */
+export type VoteBlock =
+  ParticipationBlock | "notOpen" | "notQualified" | "closed" | "notFound";
+
+/**
+ * Whether `userId` can vote on the target now: while its vote is open, if
+ * they live in the proposal's area and confirmed their phone number.
+ */
+export async function voteBlock(
+  userId: string | null,
+  target: VoteTarget,
+  now = new Date(),
+): Promise<VoteBlock | undefined> {
+  const window = await getVoteWindow(target, now);
+  if (!window) return "notFound";
+  if (window.state !== "open") return window.state;
+  return canTakePart(userId, window.areaId);
 }
 
 /** The day in Paris, as "2026-12-11". */
@@ -58,18 +119,18 @@ const parisDay = (date: Date) =>
  */
 export async function castVote(
   userId: string,
-  proposalId: number,
-  choice: Choice,
+  target: VoteTarget,
+  choice: VoteChoice,
   now = new Date(),
 ): Promise<
   | { ok: true; receipt: string; changed: boolean }
   | { ok: false; error: VoteBlock | "lostBallot" }
 > {
-  if (!CHOICES.includes(choice)) throw new Error("Unknown choice");
-  const blocked = await voteBlock(userId, proposalId, now);
+  if (!VOTE_CHOICES.includes(choice)) throw new Error("Unknown choice");
+  const blocked = await voteBlock(userId, target, now);
   if (blocked) return { ok: false, error: blocked };
 
-  const question = proposalQuestion(proposalId);
+  const question = questionOf(target);
   const [participation] = await db
     .select({ votedOn: voteParticipations.votedOn })
     .from(voteParticipations)
@@ -95,16 +156,96 @@ export async function castVote(
   return { ok: true, receipt, changed: replaced };
 }
 
-/** The person's own current vote on the proposal, or null. */
-export async function getMyVote(userId: string, proposalId: number) {
-  return getBallot({ userId, question: proposalQuestion(proposalId) });
-}
-
-/** How many people voted on the proposal: public at any time. */
-export async function countVoters(proposalId: number) {
+/** How many people voted on the target: public at any time. */
+export async function countVoters(target: VoteTarget) {
   const [row] = await db
     .select({ count: count() })
     .from(voteParticipations)
-    .where(eq(voteParticipations.question, proposalQuestion(proposalId)));
+    .where(eq(voteParticipations.question, questionOf(target)));
   return row?.count ?? 0;
+}
+
+export type VoteStatus = {
+  state: VoteState;
+  proposalId: number;
+  opensAt: Date;
+  closesAt: Date;
+  voters: number;
+  /** The person's own current choice, for them alone. */
+  myVote: VoteChoice | null;
+  /** Why this person can't vote while it is open. */
+  blocked?: ParticipationBlock;
+};
+
+/** Where the target's vote stands, and what `userId` can do. */
+export async function getVoteStatus(
+  target: VoteTarget,
+  userId: string | null,
+  now = new Date(),
+): Promise<VoteStatus | null> {
+  const window = await getVoteWindow(target, now);
+  if (!window) return null;
+  const [voters, myVote, blocked] = await Promise.all([
+    countVoters(target),
+    userId ? getBallot({ userId, question: questionOf(target) }) : null,
+    window.state === "open"
+      ? canTakePart(userId, window.areaId)
+      : Promise.resolve(undefined),
+  ]);
+  return {
+    state: window.state,
+    proposalId: window.proposalId,
+    opensAt: window.opensAt,
+    closesAt: window.closesAt,
+    voters,
+    myVote,
+    blocked,
+  };
+}
+
+export type SubtextResult = { outcome: SubtextOutcome; tally: Tally };
+
+/**
+ * What became of each subtext put to the vote, once those votes closed
+ * (when the final vote opens). Before that, nothing: counts stay secret
+ * while people vote.
+ */
+export async function getSubtextResults(
+  proposalId: number,
+  now = new Date(),
+): Promise<Map<number, SubtextResult>> {
+  const [proposal] = await db
+    .select({ status: proposals.status, endsAt: proposals.endsAt })
+    .from(proposals)
+    .where(eq(proposals.id, proposalId));
+  if (
+    !proposal?.endsAt ||
+    !["voting", "result"].includes(proposal.status) ||
+    now < finalVoteOpensAt(proposal.endsAt)
+  ) {
+    return new Map();
+  }
+  const voted = await db
+    .select({ id: subtexts.id, pointId: subtexts.pointId })
+    .from(subtexts)
+    .where(
+      and(eq(subtexts.proposalId, proposalId), isNotNull(subtexts.qualifiedAt)),
+    );
+  const tallies = await Promise.all(
+    voted.map(async (subtext) => ({
+      ...subtext,
+      tally: await tally(questionOf({ kind: "subtext", id: subtext.id })),
+    })),
+  );
+  const results = new Map<number, SubtextResult>();
+  for (const pointId of new Set(tallies.map((t) => t.pointId))) {
+    const onPoint = tallies.filter((t) => t.pointId === pointId);
+    for (const [id, outcome] of pointOutcomes(onPoint)) {
+      results.set(id, {
+        outcome,
+        tally: onPoint.find((t) => t.id === id)!.tally,
+      });
+    }
+  }
+  return results;
 }

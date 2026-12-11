@@ -8,6 +8,7 @@ import { getSubtext } from "@/db/subtexts";
 
 import { ArgumentSection } from "../../../arguments/argument-section";
 import { CommentSection } from "../../../comments/comment-section";
+import { VoteSection } from "../../../votes/vote-section";
 import { Cosigning, CosigningSkeleton } from "../../../cosigning";
 
 type Params = Promise<{ id: string; subtextId: string }>;
@@ -98,6 +99,10 @@ async function SubtextView({ params }: { params: Params }) {
           target={{ kind: "subtext", id: subtext.id }}
           messages="SubtextPage.cosign"
         />
+      </Suspense>
+
+      <Suspense>
+        <VoteSection target={{ kind: "subtext", id: subtext.id }} />
       </Suspense>
 
       <section aria-labelledby="titre-pourquoi" className="flex flex-col gap-2">

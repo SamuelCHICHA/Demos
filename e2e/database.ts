@@ -38,3 +38,29 @@ export async function moveDebate(
     await sql.end();
   }
 }
+
+/** Marks a subtext as having gathered its co-signers. */
+export async function qualifySubtext(subtextId: number) {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`update subtexts set qualified_at = now() where id = ${subtextId}`;
+  } finally {
+    await sql.end();
+  }
+}
+
+/**
+ * Moves a proposal in co-writing to its final vote, which then ends in
+ * three days: subtext votes are closed.
+ */
+export async function startFinalVote(proposalId: number) {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`
+      update proposals set status = 'voting',
+        ends_at = now() + interval '3 days'
+      where id = ${proposalId} and status = 'building'`;
+  } finally {
+    await sql.end();
+  }
+}

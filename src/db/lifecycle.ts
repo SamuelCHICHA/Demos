@@ -66,7 +66,13 @@ export async function advanceProposals(
       await tx
         .update(proposals)
         .set({ status: "result", updatedAt: now })
-        .where(and(eq(proposals.status, "voting"), lte(proposals.endsAt, now)))
+        .where(
+          and(
+            scope,
+            eq(proposals.status, "voting"),
+            lte(proposals.endsAt, now),
+          ),
+        )
         .returning(returning),
     );
 
