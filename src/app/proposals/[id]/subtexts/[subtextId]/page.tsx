@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { getSubtext } from "@/db/subtexts";
 
+import { ArgumentSection } from "../../../arguments/argument-section";
 import { CommentSection } from "../../../comments/comment-section";
 import { Cosigning, CosigningSkeleton } from "../../../cosigning";
 
@@ -108,6 +109,12 @@ async function SubtextView({ params }: { params: Params }) {
 
       <p className="text-muted text-sm">{t("licence")}</p>
 
+      <Suspense>
+        <ArgumentSection
+          target={{ proposalId: subtext.proposalId, subtextId: subtext.id }}
+          title="subtextTitle"
+        />
+      </Suspense>
       <Suspense>
         <CommentSection
           target={{ proposalId: subtext.proposalId, subtextId: subtext.id }}
