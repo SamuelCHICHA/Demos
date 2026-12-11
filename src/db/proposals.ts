@@ -129,6 +129,7 @@ export const PROPOSAL_STAGES = [
   "building",
   "voting",
   "result",
+  "closed",
 ] as const;
 export type ProposalStage = (typeof PROPOSAL_STAGES)[number];
 

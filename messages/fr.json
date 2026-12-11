@@ -255,6 +255,7 @@
     "author": "Proposée par",
     "anonymousAuthor": "Un citoyen ou une citoyenne",
     "publishedAt": "Publiée le",
+    "finalVote": "Vote final à partir du",
     "endsAt": "Se termine le",
     "duration": "Durée une fois publiée",
     "durationDays": "{days} jours",
@@ -264,7 +265,8 @@
       "framing": "Cadrage",
       "building": "Co-écriture",
       "voting": "Vote final",
-      "result": "Résultat"
+      "result": "Résultat",
+      "closed": "Close sans assez de soutiens"
     },
     "publish": {
       "title": "Publier",

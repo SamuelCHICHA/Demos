@@ -1,6 +1,8 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
+import { finalVoteOpensAt } from "@/lib/lifecycle";
+
 import { db } from "./index";
 import { areas, homeAreas, proposalCosigners, proposals, user } from "./schema";
 
@@ -135,12 +137,12 @@ function blockFor(
   userId: string | null,
   now: Date,
 ): CosignBlock | undefined {
-  // Co-signing is only for the framing stage, before the end date, and
-  // stops once the proposal has qualified.
+  // Co-signing is only for the framing stage, before the final vote would
+  // open, and stops once the proposal has qualified.
   if (
     proposal.status !== "framing" ||
     !proposal.endsAt ||
-    proposal.endsAt <= now ||
+    finalVoteOpensAt(proposal.endsAt) <= now ||
     proposal.qualifiedAt
   ) {
     return "closed";
@@ -157,7 +159,8 @@ export type CosignResult =
 
 /**
  * Adds (or, with `withdraw`, removes) `userId`'s co-signature. When the
- * count reaches the threshold, the proposal qualifies for good.
+ * count reaches the threshold, the proposal qualifies for good and moves on
+ * to building.
  */
 export async function setCosigned(
   userId: string,
@@ -185,7 +188,7 @@ export async function setCosigned(
     if ((await countCosigners(proposalId)) >= before.threshold) {
       await db
         .update(proposals)
-        .set({ qualifiedAt: now })
+        .set({ qualifiedAt: now, status: "building", updatedAt: now })
         .where(
           and(eq(proposals.id, proposalId), isNull(proposals.qualifiedAt)),
         );

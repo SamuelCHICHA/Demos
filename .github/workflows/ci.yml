@@ -41,6 +41,7 @@ jobs:
       DATABASE_URL: postgres://demos:demos@localhost:5432/demos
       # Throwaway values for the test run only, never used in production.
       BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      CRON_SECRET: ci-only-cron-secret-not-used-anywhere-else-0123
       BETTER_AUTH_URL: http://localhost:3100
       SMTP_URL: smtp://127.0.0.1:1025
       SMS_TRANSPORT: mailpit
