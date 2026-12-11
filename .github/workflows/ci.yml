@@ -44,6 +44,8 @@ jobs:
       CRON_SECRET: ci-only-cron-secret-not-used-anywhere-else-0123
       # No antivirus in CI: uploads are checked and re-encoded, not scanned.
       VIRUS_SCAN: "off"
+      BALLOT_DATABASE_URL: postgres://demos:demos@localhost:5432/demos_ballots
+      BALLOT_KEY: Y2ktb25seS1iYWxsb3Qta2V5LW5vdC11c2VkLWVsc2V3aGVyZQ==
       BETTER_AUTH_URL: http://localhost:3100
       SMTP_URL: smtp://127.0.0.1:1025
       SMS_TRANSPORT: mailpit

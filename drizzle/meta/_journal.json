@@ -99,6 +99,13 @@
       "when": 1797012570163,
       "tag": "0013_debates",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797017510492,
+      "tag": "0014_vote_participations",
+      "breakpoints": true
     }
   ]
 }

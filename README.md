@@ -40,7 +40,7 @@ and [Docker](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 pnpm install
-cp .env.example .env   # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
+cp .env.example .env   # then set BETTER_AUTH_SECRET and BALLOT_KEY (openssl rand -base64 32)
 pnpm db:up
 pnpm db:migrate
 pnpm db:seed
@@ -59,24 +59,28 @@ It also stores each area's name without accents for the commune search, so
 run it again after `pnpm db:migrate` whenever you pull new migrations. It only
 changes what is out of date.
 
+Votes are kept apart, in the ballot box's own database: see
+[how votes stay secret](docs/ballot-box.md).
+
 ## Useful commands
 
-| Command            | What it does                                     |
-| ------------------ | ------------------------------------------------ |
-| `pnpm dev`         | Starts the development server                    |
-| `pnpm build`       | Builds the app for production                    |
-| `pnpm lint`        | Checks the code with ESLint                      |
-| `pnpm test`        | Runs the tests with Vitest                       |
-| `pnpm test:e2e`    | Checks pages and accessibility in a browser      |
-| `pnpm typecheck`   | Checks the TypeScript types                      |
-| `pnpm format`      | Formats every file with Prettier                 |
-| `pnpm db:up`       | Starts the local database and Mailpit in Docker  |
-| `pnpm db:down`     | Stops the local database (data is kept)          |
-| `pnpm db:generate` | Creates a migration after a schema change        |
-| `pnpm db:migrate`  | Applies pending migrations                       |
-| `pnpm db:seed`     | Fills the database with the data it needs        |
-| `pnpm db:studio`   | Opens Drizzle Studio to browse the data          |
-| `pnpm check`       | Runs lint, type, format checks and tests at once |
+| Command                 | What it does                                     |
+| ----------------------- | ------------------------------------------------ |
+| `pnpm dev`              | Starts the development server                    |
+| `pnpm build`            | Builds the app for production                    |
+| `pnpm lint`             | Checks the code with ESLint                      |
+| `pnpm test`             | Runs the tests with Vitest                       |
+| `pnpm test:e2e`         | Checks pages and accessibility in a browser      |
+| `pnpm typecheck`        | Checks the TypeScript types                      |
+| `pnpm format`           | Formats every file with Prettier                 |
+| `pnpm db:up`            | Starts the local database and Mailpit in Docker  |
+| `pnpm db:down`          | Stops the local database (data is kept)          |
+| `pnpm db:generate`      | Creates a migration after a schema change        |
+| `pnpm ballots:generate` | The same, for the ballot box's database          |
+| `pnpm db:migrate`       | Applies pending migrations, ballot box included  |
+| `pnpm db:seed`          | Fills the database with the data it needs        |
+| `pnpm db:studio`        | Opens Drizzle Studio to browse the data          |
+| `pnpm check`            | Runs lint, type, format checks and tests at once |
 
 ## Contributing
 
