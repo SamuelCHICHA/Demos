@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 
 import { isCoWritingOpen } from "@/db/cosigning";
 import { getSubtextFormData, listPoints } from "@/db/subtexts";
+import { getSubtextResults } from "@/db/votes";
+import { finalVoteOpensAt } from "@/lib/lifecycle";
 
 /** A subtext's text, cut to a preview length. */
 function excerpt(text: string, max = 280) {
@@ -17,15 +19,21 @@ function excerpt(text: string, max = 280) {
 export async function SubtextList({ proposalId }: { proposalId: number }) {
   // Whether co-writing is open depends on the time of the request.
   await io();
-  const [data, points, t, tPage] = await Promise.all([
+  const now = new Date();
+  const [data, points, results, t, tPage, tVotes] = await Promise.all([
     getSubtextFormData(proposalId),
     listPoints(proposalId),
+    getSubtextResults(proposalId, now),
     getTranslations("ProposalPage.subtexts"),
     getTranslations("ProposalPage"),
+    getTranslations("Votes"),
   ]);
   if (!data || data.proposal.status === "closed") return null;
   const { status } = data.proposal;
-  const open = isCoWritingOpen(data.proposal, new Date());
+  const open = isCoWritingOpen(data.proposal, now);
+  const votesClose = data.proposal.endsAt
+    ? finalVoteOpensAt(data.proposal.endsAt)
+    : null;
 
   return (
     <section
@@ -77,15 +85,27 @@ export async function SubtextList({ proposalId }: { proposalId: number }) {
                             subtext.authorName || tPage("anonymousAuthor"),
                           count: subtext.cosigners,
                         })}
-                        {subtext.qualified && (
+                        {subtext.qualified && !results.has(subtext.id) && (
                           <>
                             {" · "}
                             <strong className="font-medium">
-                              {t("qualified")}
+                              {open && votesClose
+                                ? tVotes("votingUntil", { date: votesClose })
+                                : t("qualified")}
                             </strong>
                           </>
                         )}
                       </p>
+                      {results.has(subtext.id) && (
+                        <p className="font-medium">
+                          {tVotes("outcomeDetail", {
+                            outcome: tVotes(
+                              `outcomes.${results.get(subtext.id)!.outcome}`,
+                            ),
+                            ...results.get(subtext.id)!.tally,
+                          })}
+                        </p>
+                      )}
                       <Link
                         href={`/proposals/${proposalId}/subtexts/${subtext.id}`}
                         className="self-start font-medium underline underline-offset-4"

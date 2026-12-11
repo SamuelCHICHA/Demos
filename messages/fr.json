@@ -678,5 +678,54 @@
       "tooManyToday": "Vous avez programmé beaucoup de débats aujourd’hui. Réessayez demain.",
       "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
     }
+  },
+  "Votes": {
+    "proposalTitle": "Vote final",
+    "subtextTitle": "Vote sur cet amendement",
+    "choices": {
+      "for": "Pour",
+      "against": "Contre",
+      "abstain": "Abstention"
+    },
+    "secret": "Votre vote est secret : votre choix est enregistré à part, sans votre nom. Seul le fait que vous avez voté est noté.",
+    "notOpen": "Le vote final ouvrira le {date, date, long}, pour 7 jours.",
+    "notQualified": "Si cet amendement réunit assez de soutiens avant le {date, date, long}, il sera soumis au vote.",
+    "open": "Vous pouvez voter, et changer votre vote, jusqu’au {date, date, long} à {date, time, ::HHmm}.",
+    "closedProposal": "Le vote est clos. Les résultats seront publiés ici.",
+    "closedSubtext": "Le vote sur cet amendement est clos.",
+    "voters": "{count, plural, =0 {Personne n’a encore voté.} one {# personne a voté.} other {# personnes ont voté.}}",
+    "legend": "Votre vote",
+    "legendChange": "Votre vote (vous avez voté « {choice} »)",
+    "submit": "Voter",
+    "change": "Changer mon vote",
+    "saved": "Votre vote est enregistré.",
+    "changed": "Votre vote est changé.",
+    "receiptTitle": "Votre code de vérification",
+    "receiptExplain": "Notez-le : avec les résultats, vous pourrez vérifier que votre vote a été compté. Il ne dit pas ce que vous avez voté. Chaque changement de vote vous donne un nouveau code.",
+    "outcomes": {
+      "adopted": "Adopté",
+      "rejected": "Rejeté",
+      "beaten": "Battu par un autre amendement"
+    },
+    "outcomeDetail": "{outcome} : {for, plural, one {# pour} other {# pour}}, {against, plural, one {# contre} other {# contre}}, {abstain, plural, one {# abstention} other {# abstentions}}",
+    "votingUntil": "Au vote jusqu’au {date, date, long}",
+    "blocked": {
+      "signedOut": "Connectez-vous pour voter.",
+      "signedOutLink": "Se connecter",
+      "phone": "Confirmez votre numéro de téléphone pour voter.",
+      "phoneLink": "Confirmer mon numéro de téléphone",
+      "notInArea": "Seules les personnes qui habitent dans le territoire de la proposition peuvent voter.",
+      "profileLink": "Choisir ma commune",
+      "notOpen": "Le vote n’est pas encore ouvert.",
+      "notQualified": "Cet amendement n’est pas soumis au vote.",
+      "closed": "Le vote est clos.",
+      "notFound": "Ce vote n’existe plus."
+    },
+    "errors": {
+      "missing": "Choisissez « Pour », « Contre » ou « Abstention ».",
+      "lostBallot": "Votre vote précédent est introuvable : nous ne pouvons pas l’enregistrer à nouveau sans risquer de le compter deux fois. Contactez-nous.",
+      "tooMany": "Vous avez changé votre vote beaucoup de fois. Réessayez dans une heure.",
+      "unexpected": "Une erreur est survenue. Votre vote n’est pas enregistré. Réessayez dans quelques instants."
+    }
   }
 }
