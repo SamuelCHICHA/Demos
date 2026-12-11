@@ -51,9 +51,11 @@ test("citizens file competing subtexts on a point, and co-sign them", async ({
     .fill("Financer les bancs par le budget participatif de la ville.");
   await page.getByRole("button", { name: "Déposer l’amendement" }).click();
 
-  await expect(page.getByRole("main").getByRole("status")).toContainText(
-    "Votre amendement est déposé.",
-  );
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Votre amendement est déposé." }),
+  ).toBeVisible();
   await expect(page).toHaveTitle(/^Amendement · Des bancs/);
   await expect(page.getByText("Point : Article 2 : financement")).toBeVisible();
   const support = page.getByRole("region", { name: "Soutiens" });
@@ -76,9 +78,9 @@ test("citizens file competing subtexts on a point, and co-sign them", async ({
     .getByLabel("Pourquoi cet amendement ?")
     .fill("Le budget de la ville a déjà beaucoup de priorités cette année.");
   await neighbour.getByRole("button", { name: "Déposer l’amendement" }).click();
-  await expect(neighbour.getByRole("main").getByRole("status")).toContainText(
-    "est déposé",
-  );
+  await expect(
+    neighbour.getByRole("status").filter({ hasText: "est déposé" }),
+  ).toBeVisible();
 
   await neighbour.goto(proposalUrl);
   const point = neighbour.getByRole("region", {

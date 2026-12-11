@@ -392,7 +392,7 @@
     },
     "pointTitle": {
       "label": "Titre du nouveau point",
-      "hint": "Par exemple « Article 2 : financement ». Entre 10 et 120 caractères."
+      "hint": "Par exemple « Article 2 : financement ». Entre 10 et 120 caractères."
     },
     "body": {
       "label": "Texte de l’amendement",
@@ -437,6 +437,47 @@
       },
       "pointNotFound": "Ce point n’existe plus. Choisissez un des points proposés.",
       "tooMany": "Vous avez déposé beaucoup d’amendements aujourd’hui. Réessayez demain.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    }
+  },
+  "Comments": {
+    "title": "Discussion",
+    "intro": "Échangez pour éclairer le débat. Le bouton « Utile » met en avant les commentaires qui aident à réfléchir, même quand vous n’êtes pas d’accord.",
+    "subtextTitle": "Discussion sur cet amendement",
+    "none": "Aucun commentaire pour l’instant.",
+    "count": "{count, plural, one {# commentaire} other {# commentaires}}",
+    "label": "Votre commentaire",
+    "hint": "Entre 2 et 2 000 caractères. Les Règles de la communauté s’appliquent.",
+    "rulesLink": "Lire les règles",
+    "submit": "Publier le commentaire",
+    "reply": "Répondre",
+    "replyTo": "Répondre à {author}",
+    "replyLabel": "Votre réponse",
+    "replySubmit": "Publier la réponse",
+    "meta": "{author}, le {date}",
+    "deleted": "Commentaire supprimé par son auteur.",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer définitivement ce commentaire ? Les réponses resteront visibles.",
+    "deleteYes": "Oui, supprimer",
+    "helpful": "Utile",
+    "helpfulLabel": "Utile, {count, plural, =0 {personne ne l’a encore trouvé utile} one {# personne l’a trouvé utile} other {# personnes l’ont trouvé utile}}",
+    "ownHelpful": "{count, plural, =0 {Personne ne l’a encore trouvé utile} one {# personne l’a trouvé utile} other {# personnes l’ont trouvé utile}}",
+    "posted": "Votre commentaire est publié.",
+    "blocked": {
+      "signedOut": "Connectez-vous pour participer à la discussion.",
+      "signedOutLink": "Se connecter",
+      "phone": "Confirmez votre numéro de téléphone pour participer à la discussion.",
+      "phoneLink": "Confirmer mon numéro de téléphone",
+      "closed": "La discussion est close.",
+      "notFound": "Cette page n’existe plus."
+    },
+    "errors": {
+      "missing": "Écrivez votre commentaire.",
+      "tooShort": "Le commentaire doit faire au moins 2 caractères.",
+      "tooLong": "Le commentaire doit faire au plus 2 000 caractères.",
+      "parentNotFound": "Ce commentaire n’existe plus : votre réponse n’est pas publiée.",
+      "own": "Vous ne pouvez pas trouver utile votre propre commentaire.",
+      "tooMany": "Vous avez beaucoup participé en peu de temps. Réessayez dans une heure.",
       "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
     }
   }

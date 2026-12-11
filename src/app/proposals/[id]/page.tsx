@@ -9,6 +9,7 @@ import { getDraftPreview } from "@/db/proposals";
 import { getSession } from "@/lib/session";
 
 import { getCachedProposal } from "../cached";
+import { CommentSection } from "../comments/comment-section";
 import { Cosigning, CosigningSkeleton } from "../cosigning";
 import { SubtextList } from "./subtexts/list";
 import { PublishForm } from "./publish-form";
@@ -180,9 +181,17 @@ async function ProposalOrPreview({ params }: { params: Params }) {
           </Suspense>
         }
         subtexts={
-          <Suspense>
-            <SubtextList proposalId={proposal.id} />
-          </Suspense>
+          <>
+            <Suspense>
+              <SubtextList proposalId={proposal.id} />
+            </Suspense>
+            <Suspense>
+              <CommentSection
+                target={{ proposalId: proposal.id }}
+                title="title"
+              />
+            </Suspense>
+          </>
         }
       />
     );

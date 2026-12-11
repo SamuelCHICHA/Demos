@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { getSubtext } from "@/db/subtexts";
 
+import { CommentSection } from "../../../comments/comment-section";
 import { Cosigning, CosigningSkeleton } from "../../../cosigning";
 
 type Params = Promise<{ id: string; subtextId: string }>;
@@ -106,6 +107,13 @@ async function SubtextView({ params }: { params: Params }) {
       </section>
 
       <p className="text-muted text-sm">{t("licence")}</p>
+
+      <Suspense>
+        <CommentSection
+          target={{ proposalId: subtext.proposalId, subtextId: subtext.id }}
+          title="subtextTitle"
+        />
+      </Suspense>
     </article>
   );
 }
