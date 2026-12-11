@@ -64,11 +64,14 @@ export async function castBallot({
   question,
   choice,
   castBy = "self",
+  subArea = null,
 }: {
   userId: string;
   question: string;
   choice: Choice;
   castBy?: CastBy;
+  /** See the ballots table. */
+  subArea?: number | null;
 }): Promise<{ receipt: string; replaced: boolean; written: boolean }> {
   const key = voterKey(userId, question);
   const receipt = newReceipt();
@@ -79,10 +82,10 @@ export async function castBallot({
     .where(and(eq(ballots.question, question), eq(ballots.voterKey, key)));
   const written = await ballotDb
     .insert(ballots)
-    .values({ question, voterKey: key, choice, receiptHash, castBy })
+    .values({ question, voterKey: key, choice, receiptHash, castBy, subArea })
     .onConflictDoUpdate({
       target: [ballots.question, ballots.voterKey],
-      set: { choice, receiptHash, castBy },
+      set: { choice, receiptHash, castBy, subArea },
       // The voter's own ballot always wins over their delegate's.
       setWhere: or(
         eq(ballots.castBy, "delegate"),
@@ -157,6 +160,40 @@ export async function tally(question: string): Promise<Record<Choice, number>> {
   const totals = { for: 0, against: 0, abstain: 0 };
   for (const row of rows) totals[row.choice] = row.count;
   return totals;
+}
+
+/**
+ * How many ballots there are for each choice in each sub-area (null when
+ * unknown). Only once the vote is over.
+ */
+export async function tallyBySubArea(question: string) {
+  const rows = await ballotDb
+    .select({
+      subArea: ballots.subArea,
+      choice: ballots.choice,
+      count: count(),
+    })
+    .from(ballots)
+    .where(eq(ballots.question, question))
+    .groupBy(ballots.subArea, ballots.choice);
+  const totals = new Map<number | null, Record<Choice, number>>();
+  for (const row of rows) {
+    const area = totals.get(row.subArea) ?? { for: 0, against: 0, abstain: 0 };
+    area[row.choice] = row.count;
+    totals.set(row.subArea, area);
+  }
+  return totals;
+}
+
+/**
+ * Erases where voters live from a question's ballots, once its results are
+ * frozen, so it can't help match ballots to people later.
+ */
+export async function forgetSubAreas(question: string) {
+  await ballotDb
+    .update(ballots)
+    .set({ subArea: null })
+    .where(eq(ballots.question, question));
 }
 
 /**

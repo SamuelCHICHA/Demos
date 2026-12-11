@@ -64,3 +64,16 @@ export async function startFinalVote(proposalId: number) {
     await sql.end();
   }
 }
+
+/** Ends a proposal's final vote now, so its results can be frozen. */
+export async function endFinalVote(proposalId: number) {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`
+      update proposals set status = 'result',
+        ends_at = now() - interval '1 second'
+      where id = ${proposalId} and status = 'voting'`;
+  } finally {
+    await sql.end();
+  }
+}

@@ -33,7 +33,7 @@ export function cosignThreshold(registeredPeople: number) {
  * People registered in an area: a confirmed phone number and a home commune
  * inside it.
  */
-async function countRegisteredPeople(areaId: number) {
+export async function countRegisteredPeople(areaId: number) {
   const [row] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(homeAreas)

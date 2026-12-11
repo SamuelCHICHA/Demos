@@ -120,6 +120,13 @@
       "when": 1797022449670,
       "tag": "0016_delegation_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797024223226,
+      "tag": "0017_vote_results",
+      "breakpoints": true
     }
   ]
 }
