@@ -17,3 +17,24 @@ export async function startCoWriting(proposalId: number) {
     await sql.end();
   }
 }
+
+/** Moves a debate so it is live now, or already over with `ended`. */
+export async function moveDebate(
+  debateId: number,
+  { ended = false }: { ended?: boolean } = {},
+) {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await (ended
+      ? sql`
+          update debates set starts_at = now() - interval '2 hours',
+            ends_at = now() - interval '1 hour'
+          where id = ${debateId}`
+      : sql`
+          update debates set starts_at = now() - interval '1 minute',
+            ends_at = now() + interval '1 hour'
+          where id = ${debateId}`);
+  } finally {
+    await sql.end();
+  }
+}

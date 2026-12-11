@@ -556,5 +556,127 @@
       "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
     },
     "anonymous": "un citoyen ou une citoyenne"
+  },
+  "Debates": {
+    "title": "Débats en direct",
+    "intro": "Des rendez-vous pour échanger en direct, par écrit et en images, sur cette proposition.",
+    "none": "Aucun débat programmé pour l’instant.",
+    "schedule": "Programmer un débat",
+    "when": "{start, date, ::EEEEdMMMM} de {start, time, ::HHmm} à {end, time, ::HHmm}",
+    "states": {
+      "upcoming": "À venir",
+      "live": "En direct",
+      "ended": "Terminé",
+      "cancelled": "Annulé"
+    },
+    "about": "Débat sur la proposition :",
+    "back": "Revenir à la proposition",
+    "scheduled": "Votre débat est programmé. Partagez cette page pour inviter des participants.",
+    "upcoming": "Le débat commencera le {start, date, ::EEEEdMMMM} à {start, time, ::HHmm}. Revenez à cette heure-là : la page s’ouvrira toute seule.",
+    "cancelledNotice": "Ce débat a été annulé.",
+    "endedNotice": "Ce débat est terminé. Voici les messages échangés.",
+    "cancel": "Annuler ce débat",
+    "cancelConfirm": "Annuler ce débat ? Les personnes qui viennent le voir sauront qu’il n’aura pas lieu.",
+    "cancelYes": "Oui, annuler",
+    "messages": "Messages du débat",
+    "noMessages": "Aucun message pour l’instant.",
+    "anonymous": "Un citoyen ou une citoyenne",
+    "reconnecting": "Connexion perdue. Nouvelle tentative…",
+    "imageOf": "Image envoyée par {author}",
+    "form": {
+      "title": "Écrire dans le débat",
+      "body": {
+        "label": "Votre message",
+        "hint": "1 000 caractères au plus. Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Les Règles de la communauté s’appliquent."
+      },
+      "image": {
+        "label": "Ajouter une image (facultatif)",
+        "hint": "JPEG, PNG, WebP, GIF ou AVIF, 5 Mo au plus. Les informations cachées dans la photo, comme le lieu où elle a été prise, sont retirées."
+      },
+      "imageAlt": {
+        "label": "Décrivez l’image",
+        "hint": "Pour les personnes qui ne peuvent pas la voir. Entre 5 et 300 caractères."
+      },
+      "submit": "Envoyer"
+    },
+    "blocked": {
+      "signedOut": "Connectez-vous pour écrire dans le débat.",
+      "signedOutLink": "Se connecter",
+      "phone": "Confirmez votre numéro de téléphone pour écrire dans le débat.",
+      "phoneLink": "Confirmer mon numéro de téléphone",
+      "closed": "Le débat est clos.",
+      "notFound": "Ce débat n’existe plus.",
+      "notLive": "Le débat n’est pas en cours."
+    },
+    "errors": {
+      "body": {
+        "missing": "Écrivez un message ou ajoutez une image.",
+        "tooLong": "Le message doit faire au plus 1 000 caractères."
+      },
+      "image": {
+        "tooBig": "L’image dépasse 5 Mo. Choisissez une image plus légère.",
+        "notImage": "Ce fichier n’est pas une image lisible. Choisissez une image JPEG, PNG, WebP, GIF ou AVIF."
+      },
+      "imageAlt": {
+        "missing": "Décrivez l’image.",
+        "tooShort": "La description doit faire au moins 5 caractères.",
+        "tooLong": "La description doit faire au plus 300 caractères."
+      },
+      "chooseAgain": "Choisissez à nouveau votre image.",
+      "tooMany": "Vous avez envoyé beaucoup de messages. Patientez quelques minutes.",
+      "tooManyImages": "Vous avez envoyé beaucoup d’images. Réessayez dans une heure.",
+      "infected": "Cette image contient peut-être un virus : elle n’est pas envoyée.",
+      "scanUnavailable": "Les images ne peuvent pas être vérifiées en ce moment : envoyez votre message sans image, ou réessayez plus tard.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    }
+  },
+  "DebateForm": {
+    "title": "Programmer un débat",
+    "intro": "Un débat en direct est un rendez-vous où chacun peut écrire et partager des images sur votre proposition. Choisissez un sujet précis et une heure où les gens sont disponibles.",
+    "forProposal": "Pour la proposition : {title}",
+    "backToProposal": "Revenir à la proposition",
+    "required": "Tous les champs sont obligatoires.",
+    "topic": {
+      "label": "Sujet du débat",
+      "hint": "Par exemple « Qui paiera les travaux ? ». Entre 10 et 120 caractères."
+    },
+    "startsAt": {
+      "label": "Date et heure de début",
+      "hint": "Heure de Paris. Le débat doit se terminer avant la fin du vote."
+    },
+    "duration": {
+      "label": "Durée",
+      "option": "{minutes, plural, =30 {30 minutes} =60 {1 heure} =90 {1 heure 30} =120 {2 heures} other {# minutes}}"
+    },
+    "submit": "Programmer le débat",
+    "loading": "Chargement…",
+    "blocked": {
+      "signedOut": "Connectez-vous pour programmer un débat.",
+      "signedOutLink": "Se connecter",
+      "notAuthor": "Pour l’instant, seul l’auteur ou l’autrice de la proposition peut programmer un débat.",
+      "closed": "Cette proposition ne reçoit plus de débats.",
+      "notFound": "Cette proposition n’existe pas.",
+      "tooMany": "Cette proposition a déjà 3 débats à venir. Attendez qu’un débat soit passé, ou annulez-en un."
+    },
+    "errors": {
+      "summary": "Le débat n’est pas programmé. Corrigez les champs signalés.",
+      "topic": {
+        "missing": "Écrivez le sujet.",
+        "tooShort": "Le sujet doit faire au moins 10 caractères.",
+        "tooLong": "Le sujet doit faire au plus 120 caractères."
+      },
+      "startsAt": {
+        "missing": "Choisissez une date et une heure.",
+        "invalid": "Cette date n’est pas valable.",
+        "past": "Choisissez une heure à venir.",
+        "afterVote": "Le débat doit se terminer avant la fin du vote. Choisissez une date plus proche."
+      },
+      "duration": {
+        "missing": "Choisissez une durée.",
+        "invalid": "Choisissez une des durées proposées."
+      },
+      "tooManyToday": "Vous avez programmé beaucoup de débats aujourd’hui. Réessayez demain.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    }
   }
 }
