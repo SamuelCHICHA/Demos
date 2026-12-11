@@ -9,6 +9,7 @@ import { getDraftPreview } from "@/db/proposals";
 import { getSession } from "@/lib/session";
 
 import { getCachedProposal } from "../cached";
+import { ArgumentSection } from "../arguments/argument-section";
 import { CommentSection } from "../comments/comment-section";
 import { Cosigning, CosigningSkeleton } from "../cosigning";
 import { SubtextList } from "./subtexts/list";
@@ -184,6 +185,12 @@ async function ProposalOrPreview({ params }: { params: Params }) {
           <>
             <Suspense>
               <SubtextList proposalId={proposal.id} />
+            </Suspense>
+            <Suspense>
+              <ArgumentSection
+                target={{ proposalId: proposal.id }}
+                title="title"
+              />
             </Suspense>
             <Suspense>
               <CommentSection

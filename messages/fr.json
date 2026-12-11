@@ -480,5 +480,81 @@
       "tooMany": "Vous avez beaucoup participé en peu de temps. Réessayez dans une heure.",
       "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
     }
+  },
+  "Arguments": {
+    "title": "Arguments",
+    "subtextTitle": "Arguments sur cet amendement",
+    "intro": "Les meilleurs arguments pour et contre, pour se faire un avis. « Convaincant » ne veut pas dire « d’accord » : un bon argument de l’autre côté le mérite aussi.",
+    "side": {
+      "pro": "Pour",
+      "con": "Contre"
+    },
+    "sideTitle": "{side} ({count})",
+    "noneSide": "Aucun argument pour l’instant.",
+    "add": "Ajouter un argument",
+    "form": {
+      "side": "De quel côté est votre argument ?",
+      "claim": {
+        "label": "L’argument, en une phrase",
+        "hint": "Entre 10 et 160 caractères."
+      },
+      "body": {
+        "label": "Explication",
+        "hint": "Entre 30 et 1 500 caractères."
+      },
+      "sources": {
+        "label": "Sources (facultatif)",
+        "hint": "Des liens commençant par https://, un par ligne, 5 au plus. Sans source, l’argument porte l’étiquette « source nécessaire »."
+      },
+      "submit": "Publier l’argument"
+    },
+    "posted": "Votre argument est publié.",
+    "sourceNeeded": "Source nécessaire",
+    "sources": "Sources :",
+    "by": "Par {author}",
+    "convincing": "Convaincant",
+    "convincingLabel": "Convaincant, {count, plural, =0 {personne ne l’a encore trouvé convaincant} one {# personne l’a trouvé convaincant} other {# personnes l’ont trouvé convaincant}}",
+    "ownConvincing": "{count, plural, =0 {Personne ne l’a encore trouvé convaincant} one {# personne l’a trouvé convaincant} other {# personnes l’ont trouvé convaincant}}",
+    "editSources": "Ajouter ou modifier les sources",
+    "sourcesLabel": "Sources, une par ligne",
+    "saveSources": "Enregistrer les sources",
+    "sourcesSaved": "Les sources sont enregistrées.",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer définitivement cet argument ?",
+    "deleteYes": "Oui, supprimer",
+    "blocked": {
+      "signedOut": "Connectez-vous pour ajouter un argument.",
+      "signedOutLink": "Se connecter",
+      "phone": "Confirmez votre numéro de téléphone pour ajouter un argument.",
+      "phoneLink": "Confirmer mon numéro de téléphone",
+      "closed": "Le débat est clos.",
+      "notFound": "Cette page n’existe plus."
+    },
+    "errors": {
+      "summary": "L’argument n’est pas publié. Corrigez les champs signalés.",
+      "side": {
+        "missing": "Choisissez un côté.",
+        "invalid": "Choisissez « Pour » ou « Contre »."
+      },
+      "claim": {
+        "missing": "Écrivez l’argument.",
+        "tooShort": "L’argument doit faire au moins 10 caractères.",
+        "tooLong": "L’argument doit faire au plus 160 caractères."
+      },
+      "body": {
+        "missing": "Écrivez l’explication.",
+        "tooShort": "L’explication doit faire au moins 30 caractères.",
+        "tooLong": "L’explication doit faire au plus 1 500 caractères."
+      },
+      "sources": {
+        "invalid": "Chaque source doit être un lien complet, commençant par https://.",
+        "tooMany": "Indiquez 5 sources au plus.",
+        "tooLong": "Un des liens est trop long."
+      },
+      "own": "Vous ne pouvez pas trouver convaincant votre propre argument.",
+      "tooMany": "Vous avez beaucoup participé en peu de temps. Réessayez dans une heure.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    },
+    "anonymous": "un citoyen ou une citoyenne"
   }
 }

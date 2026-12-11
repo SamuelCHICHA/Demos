@@ -302,3 +302,61 @@ export const commentUpvotes = pgTable(
     index("comment_upvotes_user").on(table.userId),
   ],
 );
+
+/** Which side an argument takes. */
+export const argumentSide = pgEnum("argument_side", ["pro", "con"]);
+
+/**
+ * An argument for or against a proposal, or one of its subtexts when
+ * `subtextId` is set. Without sources it shows "source needed".
+ */
+export const proposalArguments = pgTable(
+  "arguments",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    subtextId: integer().references(() => subtexts.id, {
+      onDelete: "cascade",
+    }),
+    authorId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    side: argumentSide().notNull(),
+    /** The claim, in one sentence. */
+    claim: text().notNull(),
+    /** Why, in a few sentences. */
+    body: text().notNull(),
+    /** Links backing the claim; its author can add them later. */
+    sources: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** Set when its author deleted it. */
+    deletedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    index("arguments_target").on(table.proposalId, table.subtextId),
+    index("arguments_author").on(table.authorId),
+  ],
+);
+
+/** Who found which argument convincing. Only the count is shown. */
+export const argumentUpvotes = pgTable(
+  "argument_upvotes",
+  {
+    argumentId: integer()
+      .notNull()
+      .references(() => proposalArguments.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.argumentId, table.userId] }),
+    index("argument_upvotes_user").on(table.userId),
+  ],
+);

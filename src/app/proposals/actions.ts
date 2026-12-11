@@ -4,6 +4,13 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
+  addArgument,
+  type ArgumentBlock,
+  deleteArgument,
+  setArgumentSources,
+  setArgumentUpvoted,
+} from "@/db/arguments";
+import {
   addComment,
   type CommentBlock,
   deleteComment,
@@ -20,6 +27,13 @@ import {
   readDraftValues,
   validateDraft,
 } from "@/lib/proposal-draft";
+import {
+  type ArgumentErrors,
+  type ArgumentValues,
+  parseSources,
+  readArgumentValues,
+  validateArgument,
+} from "@/lib/arguments";
 import { COMMENT_LIMITS, type CommentTarget } from "@/lib/comments";
 import { allowAttempt } from "@/lib/rate-limit";
 import {
@@ -333,6 +347,123 @@ export async function deleteCommentAction(
     }
   } catch (error) {
     console.error("Could not delete a comment", error);
+    return { error: "unexpected" };
+  }
+  refresh();
+  return { done: true };
+}
+
+export type ArgumentState = {
+  errors?: ArgumentErrors;
+  error?: ArgumentBlock | "own" | "tooMany" | "unexpected";
+  done?: boolean;
+  /** What was sent, so the form shows it again after an error. */
+  values?: ArgumentValues;
+};
+
+/** At most this many arguments an hour. */
+const ARGUMENTS_PER_HOUR = 10;
+
+export async function addArgumentAction(
+  _previous: ArgumentState,
+  formData: FormData,
+): Promise<ArgumentState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+  const target = readCommentTarget(formData);
+  if (!target) return { error: "notFound" };
+
+  const values = readArgumentValues(formData);
+  const checked = validateArgument(values);
+  if (!checked.ok) return { errors: checked.errors, values };
+
+  try {
+    if (
+      !(await allowAttempt(
+        `argument:${session.user.id}`,
+        ARGUMENTS_PER_HOUR,
+        3600,
+      ))
+    ) {
+      return { error: "tooMany", values };
+    }
+    const result = await addArgument(session.user.id, target, checked.argument);
+    if (!result.ok) return { error: result.error, values };
+  } catch (error) {
+    console.error("Could not add an argument", error);
+    return { error: "unexpected", values };
+  }
+  refresh();
+  return { done: true };
+}
+
+export async function upvoteArgumentAction(
+  _previous: ArgumentState,
+  formData: FormData,
+): Promise<ArgumentState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+  const id = readId(formData, "id");
+  if (id === undefined) return { error: "notFound" };
+  const remove = formData.get("remove") === "true";
+  try {
+    if (
+      !(await allowAttempt(`upvote:${session.user.id}`, UPVOTES_PER_HOUR, 3600))
+    ) {
+      return { error: "tooMany" };
+    }
+    const result = await setArgumentUpvoted(session.user.id, id, { remove });
+    if (!result.ok) return { error: result.error };
+  } catch (error) {
+    console.error("Could not mark an argument as convincing", error);
+    return { error: "unexpected" };
+  }
+  refresh();
+  return { done: true };
+}
+
+export async function setSourcesAction(
+  _previous: ArgumentState,
+  formData: FormData,
+): Promise<ArgumentState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+  const id = readId(formData, "id");
+  if (id === undefined) return { error: "notFound" };
+  const raw = String(formData.get("sources") ?? "");
+  const sources = parseSources(raw);
+  if (!sources.ok) {
+    return {
+      errors: { sources: sources.error },
+      values: { side: "", claim: "", body: "", sources: raw },
+    };
+  }
+  try {
+    if (!(await setArgumentSources(session.user.id, id, sources.sources))) {
+      return { error: "notFound" };
+    }
+  } catch (error) {
+    console.error("Could not save sources", error);
+    return { error: "unexpected" };
+  }
+  refresh();
+  return { done: true };
+}
+
+export async function deleteArgumentAction(
+  _previous: ArgumentState,
+  formData: FormData,
+): Promise<ArgumentState> {
+  const session = await getSession();
+  if (!session) return { error: "signedOut" };
+  const id = readId(formData, "id");
+  if (id === undefined) return { error: "notFound" };
+  try {
+    if (!(await deleteArgument(session.user.id, id))) {
+      return { error: "notFound" };
+    }
+  } catch (error) {
+    console.error("Could not delete an argument", error);
     return { error: "unexpected" };
   }
   refresh();
