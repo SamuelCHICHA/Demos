@@ -22,10 +22,11 @@
     "db:up": "docker compose up --detach --wait",
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/create-ballot-database.mts && drizzle-kit migrate && drizzle-kit migrate --config drizzle-ballots.config.ts",
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed-cli.ts",
     "db:studio": "drizzle-kit studio",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "ballots:generate": "drizzle-kit generate --config drizzle-ballots.config.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",

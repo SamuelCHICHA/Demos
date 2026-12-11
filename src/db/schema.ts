@@ -4,6 +4,7 @@ import {
   check,
   primaryKey,
   customType,
+  date,
   index,
   integer,
   pgEnum,
@@ -414,5 +415,26 @@ export const debateMessages = pgTable(
   (table) => [
     index("debate_messages_debate").on(table.debateId, table.id),
     index("debate_messages_author").on(table.authorId),
+  ],
+);
+
+/**
+ * That someone voted on a question, never how: choices are in the ballot
+ * box's own database. Only the day is kept, so the time of a vote can't be
+ * matched with the ballot box.
+ */
+export const voteParticipations = pgTable(
+  "vote_participations",
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** What was voted on, like "proposal:20". */
+    question: text().notNull(),
+    votedOn: date({ mode: "string" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.question] }),
+    index("vote_participations_question").on(table.question),
   ],
 );

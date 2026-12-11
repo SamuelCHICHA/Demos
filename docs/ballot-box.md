@@ -1,0 +1,54 @@
+# How votes stay secret
+
+Demos promises that how you voted is always secret, and that whether you
+voted can be checked. The ballot box keeps that promise for the advisory
+votes of the pilot. Binding votes will need a verifiable voting system such
+as [Belenios](https://www.belenios.org), which uses cryptography so that no
+one, not even the people running the servers, can learn a vote.
+
+## Two databases
+
+| Main database (`DATABASE_URL`)            | Ballot box (`BALLOT_DATABASE_URL`)            |
+| ----------------------------------------- | --------------------------------------------- |
+| Who you are, where you live               | No user id, no name, no time                  |
+| That you voted on a question, and the day | A pseudonym, your choice, a hash of your code |
+| Never your choice                         | Never anything about you                      |
+
+The **pseudonym** is a keyed hash of your user id and the question, made with
+`BALLOT_KEY`. It is different for every question, and can't be turned back
+into a user id without that key. With it, you can change your vote until the
+vote closes: the ballot box finds your ballot and replaces it.
+
+Only **the day** you voted is kept in the main database, and no time at all
+in the ballot box, so the two can't be matched by when a vote was cast.
+
+When you vote, you get a **verification code** like `K7QX-2MWP-9TZC`. Only
+its hash is stored. With the results, Demos publishes every hash and one hash
+of the whole set of ballots, so you can check that your vote was counted.
+The code doesn't say how you voted, so it can't be used to prove it to
+someone else. Changing your vote gives you a new code.
+
+## What this protects against
+
+- Someone who reads the main database, or a copy of it, learns who voted but
+  never how.
+- Someone who reads the ballot box learns how many people chose what, but not
+  who they are.
+
+## Limits
+
+- Someone with both databases **and** `BALLOT_KEY` can find a person's vote,
+  by computing their pseudonym. In production, the key must live only in the
+  server's secret settings, and the ballot database must have its own user,
+  which the main database's user can't read. Backups must be kept apart too.
+- Someone with both databases might try to match rows by the order they were
+  stored in. Moving the ballot box to its own server and periodically
+  rewriting its table would reduce that; cryptographic voting removes it.
+- `BALLOT_KEY` must never change while a vote is open: people's earlier
+  ballots could no longer be found. Demos then refuses their new ballot
+  rather than count them twice.
+- The ballot box runs inside the same app for now, behind a narrow interface
+  (`src/ballot-box/`), so it can move to a service of its own later.
+- Votes reveal political opinions, which the GDPR treats as sensitive data.
+  This design needs a privacy review, following the CNIL's guidance, before
+  launch.
