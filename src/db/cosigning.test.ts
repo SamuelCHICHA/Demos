@@ -27,6 +27,7 @@ describe.skipIf(!process.env.DATABASE_URL)("co-signing", () => {
   const parisians = Array.from({ length: 25 }, () => randomUUID());
   const everyone = [author, lyonnais, noPhone, ...parisians];
   let proposalId: number;
+  const target = () => ({ kind: "proposal" as const, id: proposalId });
 
   beforeAll(async () => {
     await seedAreas();
@@ -62,7 +63,7 @@ describe.skipIf(!process.env.DATABASE_URL)("co-signing", () => {
   });
 
   it("is only for people of the area with a confirmed phone, not the author", async () => {
-    expect(await getCosignStatus(proposalId, null)).toMatchObject({
+    expect(await getCosignStatus(target(), null)).toMatchObject({
       count: 0,
       threshold: 25,
       blocked: "signedOut",
@@ -72,9 +73,11 @@ describe.skipIf(!process.env.DATABASE_URL)("co-signing", () => {
       [noPhone, "phone"],
       [lyonnais, "notInArea"],
     ] as const) {
-      expect(await setCosigned(id, proposalId)).toEqual({ ok: false, error });
+      expect(await setCosigned(id, target())).toEqual({ ok: false, error });
     }
-    expect(await setCosigned(parisians[0]!, -1)).toEqual({
+    expect(
+      await setCosigned(parisians[0]!, { kind: "proposal", id: -1 }),
+    ).toEqual({
       ok: false,
       error: "notFound",
     });
@@ -82,13 +85,13 @@ describe.skipIf(!process.env.DATABASE_URL)("co-signing", () => {
 
   it("counts each person once and lets them withdraw", async () => {
     const [first] = parisians;
-    await setCosigned(first!, proposalId);
-    const again = await setCosigned(first!, proposalId);
+    await setCosigned(first!, target());
+    const again = await setCosigned(first!, target());
     expect(again).toMatchObject({
       ok: true,
       status: { count: 1, cosigned: true, qualified: false },
     });
-    const withdrawn = await setCosigned(first!, proposalId, { withdraw: true });
+    const withdrawn = await setCosigned(first!, target(), { withdraw: true });
     expect(withdrawn).toMatchObject({
       ok: true,
       status: { count: 0, cosigned: false },
@@ -97,20 +100,20 @@ describe.skipIf(!process.env.DATABASE_URL)("co-signing", () => {
 
   it("qualifies the proposal at the threshold, which then closes co-signing", async () => {
     for (const id of parisians.slice(0, 24)) {
-      await setCosigned(id, proposalId);
+      await setCosigned(id, target());
     }
-    expect(await getCosignStatus(proposalId, null)).toMatchObject({
+    expect(await getCosignStatus(target(), null)).toMatchObject({
       count: 24,
       qualified: false,
     });
 
-    const last = await setCosigned(parisians[24]!, proposalId);
+    const last = await setCosigned(parisians[24]!, target());
     expect(last).toMatchObject({
       ok: true,
       status: { count: 25, qualified: true, blocked: "closed" },
     });
     expect(
-      await setCosigned(parisians[0]!, proposalId, { withdraw: true }),
+      await setCosigned(parisians[0]!, target(), { withdraw: true }),
     ).toEqual({ ok: false, error: "closed" });
 
     const [mostCosigned] = await listProposals({

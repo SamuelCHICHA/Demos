@@ -5,17 +5,22 @@ import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { type CosignState, cosignAction } from "../actions";
+import type { CosignTarget } from "@/db/cosigning";
 
-/** Co-signs the proposal, or withdraws the co-signature. */
+import { type CosignState, cosignAction } from "./actions";
+import type { CosignMessages } from "./cosigning";
+
+/** Co-signs a proposal or subtext, or withdraws the co-signature. */
 export function CosignForm({
-  id,
+  target,
+  messages,
   cosigned,
 }: {
-  id: number;
+  target: CosignTarget;
+  messages: CosignMessages;
   cosigned: boolean;
 }) {
-  const t = useTranslations("ProposalPage.cosign");
+  const t = useTranslations(messages);
   const [state, formAction, isPending] = useActionState<CosignState, FormData>(
     cosignAction,
     {},
@@ -23,7 +28,8 @@ export function CosignForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="kind" value={target.kind} />
+      <input type="hidden" name="id" value={target.id} />
       <input type="hidden" name="withdraw" value={String(cosigned)} />
       {cosigned && <p className="font-medium">{t("cosigned")}</p>}
       <Button

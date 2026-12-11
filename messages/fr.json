@@ -305,6 +305,18 @@
         "tooMany": "Vous avez changé vos soutiens beaucoup de fois en peu de temps. Réessayez dans une heure.",
         "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
       }
+    },
+    "subtexts": {
+      "title": "Amendements",
+      "intro": "Pendant la co-écriture, chacun peut proposer d’ajouter ou de modifier une ligne du texte. Les amendements qui réunissent assez de soutiens seront soumis au vote.",
+      "notYet": "Les amendements s’ouvriront quand la proposition aura réuni assez de soutiens.",
+      "none": "Aucun amendement pour l’instant.",
+      "add": "Proposer un amendement",
+      "point": "Point : {title}",
+      "summary": "{author} · {count, plural, =0 {aucun soutien} one {# soutien} other {# soutiens}}",
+      "qualified": "Soumis au vote",
+      "read": "Lire l’amendement",
+      "closed": "Les amendements sont fermés : le vote final approche ou a commencé."
     }
   },
   "FeedPage": {
@@ -331,5 +343,101 @@
     "levelLink": "{label} : {count, plural, =0 {aucune proposition} one {# proposition} other {# propositions}}",
     "sortCosigners": "Les plus soutenues d’abord",
     "cosigners": "{count, plural, =0 {aucun soutien} one {# soutien} other {# soutiens}}"
+  },
+  "SubtextPage": {
+    "cosign": {
+      "title": "Soutiens",
+      "progress": "{count, plural, =0 {Aucun soutien} one {# soutien} other {# soutiens}} sur {threshold, number} nécessaires",
+      "explain": "Pour être soumis au vote, un amendement doit être soutenu par 1 % des personnes inscrites dans le territoire de la proposition, et au moins 25. La liste des soutiens n’est pas publique.",
+      "qualified": "Cet amendement a réuni assez de soutiens : il sera soumis au vote.",
+      "cosign": "Soutenir cet amendement",
+      "withdraw": "Retirer mon soutien",
+      "cosigned": "Vous soutenez cet amendement.",
+      "added": "Votre soutien est enregistré.",
+      "removed": "Votre soutien est retiré.",
+      "blocked": {
+        "signedOut": "Connectez-vous pour soutenir cet amendement.",
+        "signedOutLink": "Se connecter",
+        "phone": "Confirmez votre numéro de téléphone pour soutenir cet amendement.",
+        "phoneLink": "Confirmer mon numéro de téléphone",
+        "author": "Vous avez écrit cet amendement : partagez-le pour réunir des soutiens.",
+        "notInArea": "Seules les personnes qui habitent dans ce territoire peuvent soutenir cet amendement.",
+        "closed": "Les soutiens sont fermés pour cet amendement."
+      },
+      "errors": {
+        "notFound": "Cet amendement n’existe plus.",
+        "tooMany": "Vous avez changé vos soutiens beaucoup de fois en peu de temps. Réessayez dans une heure.",
+        "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+      }
+    },
+    "title": "Amendement",
+    "point": "Point : {title}",
+    "proposal": "Proposition",
+    "purpose": "Pourquoi cet amendement",
+    "author": "Proposé par",
+    "createdAt": "Déposé le",
+    "created": "Votre amendement est déposé. Partagez-le pour réunir des soutiens.",
+    "licence": "Texte sous licence CC BY-SA 4.0."
+  },
+  "SubtextForm": {
+    "title": "Proposer un amendement",
+    "intro": "Un amendement ajoute ou modifie une ligne du texte : un article, une mesure, un changement. Comme une proposition, il doit réunir des soutiens pour être soumis au vote.",
+    "forProposal": "Pour la proposition : {title}",
+    "backToProposal": "Revenir à la proposition",
+    "required": "Tous les champs sont obligatoires.",
+    "point": {
+      "legend": "Point du texte",
+      "hint": "Choisissez le point que votre amendement concerne. S’il propose autre chose qu’un amendement déjà déposé sur ce point, il entrera en concurrence avec lui : celui qui aura le plus de voix l’emportera.",
+      "new": "Un nouveau point"
+    },
+    "pointTitle": {
+      "label": "Titre du nouveau point",
+      "hint": "Par exemple « Article 2 : financement ». Entre 10 et 120 caractères."
+    },
+    "body": {
+      "label": "Texte de l’amendement",
+      "hint": "La ligne telle qu’elle figurera dans le texte. Entre 20 et 5 000 caractères."
+    },
+    "purpose": {
+      "label": "Pourquoi cet amendement ?",
+      "hint": "Expliquez en quelques phrases ce qu’il apporte. Entre 30 et 600 caractères."
+    },
+    "licence": "Votre amendement sera sous licence CC BY-SA 4.0 : chacun pourra le reprendre et l’améliorer en vous citant. Vous ne pourrez plus le modifier.",
+    "submit": "Déposer l’amendement",
+    "loading": "Chargement…",
+    "blocked": {
+      "signedOut": "Connectez-vous pour proposer un amendement.",
+      "signedOutLink": "Se connecter",
+      "phone": "Confirmez votre numéro de téléphone pour proposer un amendement.",
+      "phoneLink": "Confirmer mon numéro de téléphone",
+      "notInArea": "Seules les personnes qui habitent dans le territoire de la proposition peuvent l’amender.",
+      "closed": "Cette proposition ne reçoit pas d’amendements en ce moment : c’est possible pendant la co-écriture, jusqu’à l’ouverture du vote final.",
+      "notFound": "Cette proposition n’existe pas."
+    },
+    "errors": {
+      "summary": "L’amendement n’est pas déposé. Corrigez les champs signalés.",
+      "point": {
+        "missing": "Choisissez un point.",
+        "invalid": "Choisissez un des points proposés."
+      },
+      "pointTitle": {
+        "missing": "Écrivez le titre du nouveau point.",
+        "tooShort": "Le titre doit faire au moins 10 caractères.",
+        "tooLong": "Le titre doit faire au plus 120 caractères."
+      },
+      "body": {
+        "missing": "Écrivez le texte de l’amendement.",
+        "tooShort": "Le texte doit faire au moins 20 caractères.",
+        "tooLong": "Le texte doit faire au plus 5 000 caractères."
+      },
+      "purpose": {
+        "missing": "Expliquez pourquoi.",
+        "tooShort": "L’explication doit faire au moins 30 caractères.",
+        "tooLong": "L’explication doit faire au plus 600 caractères."
+      },
+      "pointNotFound": "Ce point n’existe plus. Choisissez un des points proposés.",
+      "tooMany": "Vous avez déposé beaucoup d’amendements aujourd’hui. Réessayez demain.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    }
   }
 }

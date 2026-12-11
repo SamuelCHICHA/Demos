@@ -83,10 +83,22 @@ describe.skipIf(!process.env.DATABASE_URL)("advanceProposals", () => {
 
     // Co-signing stays open until the final vote would open (day 23).
     expect(
-      (await getCosignStatus(ids.notQualified!, null, after(22.9)))?.blocked,
+      (
+        await getCosignStatus(
+          { kind: "proposal", id: ids.notQualified! },
+          null,
+          after(22.9),
+        )
+      )?.blocked,
     ).toBe("signedOut");
     expect(
-      (await getCosignStatus(ids.notQualified!, null, after(23)))?.blocked,
+      (
+        await getCosignStatus(
+          { kind: "proposal", id: ids.notQualified! },
+          null,
+          after(23),
+        )
+      )?.blocked,
     ).toBe("closed");
 
     // Day 23: the final vote opens for the qualified one; the other closes.
