@@ -26,5 +26,14 @@ services:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
 
+  # Scans uploaded images for viruses. Optional on your computer: start it
+  # with `docker compose --profile scan up -d`. It needs about 1.5 GB of
+  # memory and a few minutes to download its virus signatures.
+  antivirus:
+    image: clamav/clamav:1.5.5-debian
+    profiles: ["scan"]
+    ports:
+      - "127.0.0.1:3310:3310"
+
 volumes:
   database:

@@ -360,3 +360,59 @@ export const argumentUpvotes = pgTable(
     index("argument_upvotes_user").on(table.userId),
   ],
 );
+
+/**
+ * A live debate on a proposal: a scheduled session where people exchange
+ * text and images in real time. Its author is the proposal's author.
+ */
+export const debates = pgTable(
+  "debates",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    organizerId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** What the session is about, in one line. */
+    topic: text().notNull(),
+    startsAt: timestamp({ withTimezone: true }).notNull(),
+    endsAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** Set when its organizer cancelled it before it started. */
+    cancelledAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    index("debates_proposal").on(table.proposalId, table.startsAt),
+    index("debates_organizer").on(table.organizerId),
+  ],
+);
+
+/**
+ * A message in a live debate: text, an image, or both. An image is stored
+ * under `imageKey`, already re-encoded without its metadata.
+ */
+export const debateMessages = pgTable(
+  "debate_messages",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    debateId: integer()
+      .notNull()
+      .references(() => debates.id, { onDelete: "cascade" }),
+    authorId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    body: text().notNull().default(""),
+    imageKey: text(),
+    imageWidth: integer(),
+    imageHeight: integer(),
+    /** What the image shows, for people who can't see it. */
+    imageAlt: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("debate_messages_debate").on(table.debateId, table.id),
+    index("debate_messages_author").on(table.authorId),
+  ],
+);

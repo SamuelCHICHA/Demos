@@ -11,6 +11,7 @@ import { getSession } from "@/lib/session";
 import { getCachedProposal } from "../cached";
 import { ArgumentSection } from "../arguments/argument-section";
 import { CommentSection } from "../comments/comment-section";
+import { DebateSection } from "../debates/debate-section";
 import { Cosigning, CosigningSkeleton } from "../cosigning";
 import { SubtextList } from "./subtexts/list";
 import { PublishForm } from "./publish-form";
@@ -185,6 +186,9 @@ async function ProposalOrPreview({ params }: { params: Params }) {
           <>
             <Suspense>
               <SubtextList proposalId={proposal.id} />
+            </Suspense>
+            <Suspense>
+              <DebateSection proposalId={proposal.id} />
             </Suspense>
             <Suspense>
               <ArgumentSection
