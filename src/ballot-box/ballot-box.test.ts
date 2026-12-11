@@ -9,6 +9,7 @@ import {
   hashReceipt,
   publishedBallots,
   tally,
+  withdrawDelegatedBallot,
 } from "./ballot-box";
 import { ballotDb } from "./index";
 import { ballots } from "./schema";
@@ -38,7 +39,10 @@ describe.skipIf(!process.env.BALLOT_DATABASE_URL)("ballot box", () => {
     });
     expect(changed.replaced).toBe(true);
     expect(changed.receipt).not.toBe(first.receipt);
-    expect(await getBallot({ userId: ana, question })).toBe("against");
+    expect(await getBallot({ userId: ana, question })).toEqual({
+      choice: "against",
+      castBy: "self",
+    });
     expect(await getBallot({ userId: ana, question: other })).toBeNull();
     expect(await tally(question)).toEqual({ for: 0, against: 2, abstain: 1 });
 
@@ -66,6 +70,54 @@ describe.skipIf(!process.env.BALLOT_DATABASE_URL)("ballot box", () => {
       .from(ballots)
       .where(eq(ballots.question, other));
     expect(rows.map((row) => row.voterKey)).not.toContain(anaHere!.voterKey);
+  });
+
+  it("never lets a delegate's ballot replace the voter's own", async () => {
+    const dan = randomUUID();
+    const byDelegate = await castBallot({
+      userId: dan,
+      question,
+      choice: "for",
+      castBy: "delegate",
+    });
+    expect(byDelegate.written).toBe(true);
+    expect(await getBallot({ userId: dan, question })).toEqual({
+      choice: "for",
+      castBy: "delegate",
+    });
+    // The delegate changes their mind: so does the ballot.
+    await castBallot({
+      userId: dan,
+      question,
+      choice: "abstain",
+      castBy: "delegate",
+    });
+    // Dan votes himself: his ballot wins from now on.
+    await castBallot({ userId: dan, question, choice: "against" });
+    const late = await castBallot({
+      userId: dan,
+      question,
+      choice: "for",
+      castBy: "delegate",
+    });
+    expect(late.written).toBe(false);
+    expect(await getBallot({ userId: dan, question })).toEqual({
+      choice: "against",
+      castBy: "self",
+    });
+    expect(await withdrawDelegatedBallot({ userId: dan, question })).toBe(
+      false,
+    );
+
+    const eve = randomUUID();
+    await castBallot({
+      userId: eve,
+      question,
+      choice: "for",
+      castBy: "delegate",
+    });
+    expect(await withdrawDelegatedBallot({ userId: eve, question })).toBe(true);
+    expect(await getBallot({ userId: eve, question })).toBeNull();
   });
 
   it("publishes the same set hash for the same ballots", async () => {

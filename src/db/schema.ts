@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  boolean,
   check,
   primaryKey,
   customType,
@@ -13,6 +14,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import { PROPOSAL_CATEGORIES } from "../lib/proposal-categories";
@@ -432,9 +434,53 @@ export const voteParticipations = pgTable(
     /** What was voted on, like "proposal:20". */
     question: text().notNull(),
     votedOn: date({ mode: "string" }).notNull(),
+    /**
+     * Whether their delegate voted for them (after the pilot). Their own
+     * vote always replaces their delegate's.
+     */
+    byDelegate: boolean().notNull().default(false),
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.question] }),
     index("vote_participations_question").on(table.question),
+  ],
+);
+
+/**
+ * Someone handing their vote to a person they trust (delegation itself
+ * comes after the pilot: this is the data model it will use). The database
+ * enforces the rules, in migration 0016:
+ * - no one delegates to themselves, and each person has at most one
+ *   delegation at a time;
+ * - a delegate carries at most 10 votes besides their own;
+ * - votes can't be passed on: a delegate can't delegate, and someone who
+ *   delegated can't carry votes.
+ * Ending a delegation sets `endedAt`; rows are kept so people can see who
+ * voted for them, and when.
+ */
+export const delegations = pgTable(
+  "delegations",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    delegatorId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    delegateId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    check(
+      "delegations_not_self",
+      sql`${table.delegatorId} <> ${table.delegateId}`,
+    ),
+    uniqueIndex("delegations_one_active")
+      .on(table.delegatorId)
+      .where(sql`${table.endedAt} is null`),
+    index("delegations_delegate")
+      .on(table.delegateId)
+      .where(sql`${table.endedAt} is null`),
   ],
 );

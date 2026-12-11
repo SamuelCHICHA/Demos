@@ -1,6 +1,12 @@
 import { and, count, eq, isNotNull } from "drizzle-orm";
 
-import { castBallot, getBallot, tally } from "@/ballot-box/ballot-box";
+import {
+  castBallot,
+  type CastBy,
+  getBallot,
+  tally,
+  withdrawDelegatedBallot,
+} from "@/ballot-box/ballot-box";
 import { finalVoteOpensAt } from "@/lib/lifecycle";
 import {
   pointOutcomes,
@@ -11,6 +17,7 @@ import {
 } from "@/lib/votes";
 
 import { canTakePart, type ParticipationBlock } from "./cosigning";
+import { activeDelegators, endDelegation } from "./delegations";
 import { db } from "./index";
 import { proposals, subtexts, voteParticipations } from "./schema";
 
@@ -151,9 +158,87 @@ export async function castVote(
   const { receipt, replaced } = await castBallot({ userId, question, choice });
   await db
     .insert(voteParticipations)
-    .values({ userId, question, votedOn: parisDay(now) })
-    .onConflictDoNothing();
+    .values({ userId, question, votedOn: parisDay(now), byDelegate: false })
+    // Their own vote replaces their delegate's.
+    .onConflictDoUpdate({
+      target: [voteParticipations.userId, voteParticipations.question],
+      set: { byDelegate: false },
+    });
+  await castForDelegators(userId, target, choice, now);
   return { ok: true, receipt, changed: replaced };
+}
+
+/**
+ * Votes, with the delegate's choice, for each person who delegated to them
+ * and can vote on the target, unless that person voted themselves. No one
+ * can delegate yet: this is ready for after the pilot.
+ */
+async function castForDelegators(
+  delegateId: string,
+  target: VoteTarget,
+  choice: VoteChoice,
+  now: Date,
+) {
+  const window = await getVoteWindow(target, now);
+  if (!window || window.state !== "open") return;
+  const question = questionOf(target);
+  for (const delegatorId of await activeDelegators(delegateId)) {
+    if (await canTakePart(delegatorId, window.areaId)) continue;
+    const { written } = await castBallot({
+      userId: delegatorId,
+      question,
+      choice,
+      castBy: "delegate",
+    });
+    if (written) {
+      await db
+        .insert(voteParticipations)
+        .values({
+          userId: delegatorId,
+          question,
+          votedOn: parisDay(now),
+          byDelegate: true,
+        })
+        .onConflictDoNothing();
+    }
+  }
+}
+
+/**
+ * Takes back the votes a delegate cast for `delegatorId` on votes still
+ * open, when the delegation ends. Votes already closed stay counted.
+ */
+export async function withdrawDelegatedVotes(
+  delegatorId: string,
+  now = new Date(),
+) {
+  const cast = await db
+    .select({ question: voteParticipations.question })
+    .from(voteParticipations)
+    .where(
+      and(
+        eq(voteParticipations.userId, delegatorId),
+        eq(voteParticipations.byDelegate, true),
+      ),
+    );
+  for (const { question } of cast) {
+    const [kind, id] = question.split(":");
+    const window = await getVoteWindow(
+      { kind: kind as VoteTarget["kind"], id: Number(id) },
+      now,
+    );
+    if (window?.state !== "open") continue;
+    await withdrawDelegatedBallot({ userId: delegatorId, question });
+    await db
+      .delete(voteParticipations)
+      .where(
+        and(
+          eq(voteParticipations.userId, delegatorId),
+          eq(voteParticipations.question, question),
+          eq(voteParticipations.byDelegate, true),
+        ),
+      );
+  }
 }
 
 /** How many people voted on the target: public at any time. */
@@ -173,6 +258,8 @@ export type VoteStatus = {
   voters: number;
   /** The person's own current choice, for them alone. */
   myVote: VoteChoice | null;
+  /** Whether they cast it, or their delegate did for them. */
+  votedBy: CastBy | null;
   /** Why this person can't vote while it is open. */
   blocked?: ParticipationBlock;
 };
@@ -185,7 +272,7 @@ export async function getVoteStatus(
 ): Promise<VoteStatus | null> {
   const window = await getVoteWindow(target, now);
   if (!window) return null;
-  const [voters, myVote, blocked] = await Promise.all([
+  const [voters, ballot, blocked] = await Promise.all([
     countVoters(target),
     userId ? getBallot({ userId, question: questionOf(target) }) : null,
     window.state === "open"
@@ -198,7 +285,8 @@ export async function getVoteStatus(
     opensAt: window.opensAt,
     closesAt: window.closesAt,
     voters,
-    myVote,
+    myVote: ballot?.choice ?? null,
+    votedBy: ballot?.castBy ?? null,
     blocked,
   };
 }
@@ -248,4 +336,14 @@ export async function getSubtextResults(
     }
   }
   return results;
+}
+
+/**
+ * Ends `delegatorId`'s delegation and takes back the votes their delegate
+ * cast for them on votes still open.
+ */
+export async function takeBackVote(delegatorId: string, now = new Date()) {
+  const had = await endDelegation(delegatorId, now);
+  if (had) await withdrawDelegatedVotes(delegatorId, now);
+  return had;
 }

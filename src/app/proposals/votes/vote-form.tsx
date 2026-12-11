@@ -12,11 +12,16 @@ import { castVoteAction, type VoteState } from "./actions";
 /** Pour, Contre or Abstention, which the person can change. */
 export function VoteForm({
   target,
-  myVote,
+  myVote: currentVote,
+  votedBy,
 }: {
   target: VoteTarget;
   myVote: VoteChoice | null;
+  /** Who cast the current vote: the person, or their delegate for them. */
+  votedBy: "self" | "delegate" | null;
 }) {
+  // A vote cast by their delegate is theirs to replace, with any choice.
+  const myVote = votedBy === "self" ? currentVote : null;
   const t = useTranslations("Votes");
   const id = useId();
   const [state, formAction, isPending] = useActionState<VoteState, FormData>(
@@ -42,7 +47,9 @@ export function VoteForm({
         <legend className="mb-1 font-medium">
           {myVote
             ? t("legendChange", { choice: t(`choices.${myVote}`) })
-            : t("legend")}
+            : currentVote && votedBy === "delegate"
+              ? t("legendDelegate", { choice: t(`choices.${currentVote}`) })
+              : t("legend")}
         </legend>
         <div className="flex flex-wrap gap-x-6">
           {VOTE_CHOICES.map((value) => (

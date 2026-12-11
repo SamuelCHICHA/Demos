@@ -93,7 +93,11 @@ export async function VoteSection({ target }: { target: VoteTarget }) {
               )}
             </p>
           ) : (
-            <VoteForm target={target} myVote={status.myVote} />
+            <VoteForm
+              target={target}
+              myVote={status.myVote}
+              votedBy={status.votedBy}
+            />
           )}
         </>
       )}

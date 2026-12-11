@@ -8,6 +8,13 @@ import { pgEnum, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
 export const choice = pgEnum("choice", ["for", "against", "abstain"]);
 
 /**
+ * Who put the ballot in the box: the voter, or their delegate on their
+ * behalf (after the pilot). A ballot cast by the voter is never replaced
+ * by their delegate's.
+ */
+export const castBy = pgEnum("cast_by", ["self", "delegate"]);
+
+/**
  * One ballot per voter and question. `voterKey` is a keyed hash of the
  * user id and the question, made with BALLOT_KEY, which only the ballot box
  * knows: it changes from one question to the next, and can't be turned back
@@ -22,6 +29,7 @@ export const ballots = pgTable(
     choice: choice().notNull(),
     /** A hash of the voter's verification code, published with results. */
     receiptHash: text().notNull(),
+    castBy: castBy().notNull().default("self"),
   },
   (table) => [primaryKey({ columns: [table.question, table.voterKey] })],
 );

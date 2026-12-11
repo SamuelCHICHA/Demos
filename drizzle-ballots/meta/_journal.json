@@ -8,6 +8,13 @@
       "when": 1797017484400,
       "tag": "0000_ballots",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797022449432,
+      "tag": "0001_cast_by",
+      "breakpoints": true
     }
   ]
 }
