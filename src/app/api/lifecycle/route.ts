@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 
 import { advanceProposals } from "@/db/lifecycle";
+import { closeDueRemovalVotes } from "@/db/moderators";
 import { freezePendingResults } from "@/db/results";
 
 /** Whether the request carries the scheduler's secret. */
@@ -25,9 +26,15 @@ export async function POST(request: Request) {
   const changed = await advanceProposals();
   // Votes that just ended, or that a pause left without results.
   const frozen = await freezePendingResults();
+  // Removal votes among moderators whose time is up.
+  const closedVotes = await closeDueRemovalVotes();
   // Their pages show the stage and results: serve them fresh from now on.
   for (const id of new Set([...changed, ...frozen])) {
     revalidateTag(`proposal:${id}`, { expire: 0 });
   }
-  return Response.json({ changed: changed.length, frozen: frozen.length });
+  return Response.json({
+    changed: changed.length,
+    frozen: frozen.length,
+    removalVotes: closedVotes.length,
+  });
 }

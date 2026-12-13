@@ -62,6 +62,20 @@ changes what is out of date.
 Votes are kept apart, in the ballot box's own database: see
 [how votes stay secret](docs/ballot-box.md).
 
+## Moderators
+
+People apply at `/moderation/apply` for an area where they live. The team,
+whose email addresses are listed in `ADMIN_EMAILS`, checks each person's
+identity by video call or in person, then approves them at
+`/admin/moderators`. No identity document is uploaded or stored.
+
+Anyone with a confirmed phone can contest a decision once. Three other
+moderators of the area, drawn at random, uphold or reverse it by majority.
+After a contested decision, any other moderator can call a vote to remove the
+moderator who made it: it lasts 7 days, and the moderator is removed if at
+least half of the votes say yes, with at least 3 voters. Decisions, appeals
+and removal votes all appear in the public moderation log.
+
 ## Useful commands
 
 | Command                 | What it does                                     |

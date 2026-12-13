@@ -638,3 +638,137 @@ export const reports = pgTable(
       .where(sql`${table.actionId} is null`),
   ],
 );
+
+/** Where a moderator application stands. */
+export const applicationStatus = pgEnum("moderator_application_status", [
+  "pending",
+  "approved",
+  "rejected",
+]);
+
+/**
+ * Someone applying to moderate an area. During the pilot, the team checks
+ * their identity by hand (by video call or in person) before approving:
+ * no identity document is ever uploaded or stored.
+ */
+export const moderatorApplications = pgTable(
+  "moderator_applications",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    areaId: integer()
+      .notNull()
+      .references(() => areas.id),
+    /** Why they want to moderate, for the team. */
+    motivation: text().notNull(),
+    rulebookAcceptedAt: timestamp({ withTimezone: true }).notNull(),
+    status: applicationStatus().notNull().default("pending"),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("moderator_applications_one_pending")
+      .on(table.userId)
+      .where(sql`${table.status} = 'pending'`),
+  ],
+);
+
+/** What an appeal panel decided. */
+export const appealOutcome = pgEnum("appeal_outcome", ["upheld", "reversed"]);
+
+/**
+ * Someone contesting a moderation decision. A panel of other moderators,
+ * picked at random, upholds or reverses it. One appeal per decision.
+ */
+export const appeals = pgTable("appeals", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  actionId: integer()
+    .notNull()
+    .unique()
+    .references(() => moderationActions.id, { onDelete: "cascade" }),
+  contesterId: text()
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** Why, shown to the panel only. */
+  reason: text().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  outcome: appealOutcome(),
+  decidedAt: timestamp({ withTimezone: true }),
+});
+
+/** The moderators on an appeal's panel, and their votes. */
+export const appealPanelists = pgTable(
+  "appeal_panelists",
+  {
+    appealId: integer()
+      .notNull()
+      .references(() => appeals.id, { onDelete: "cascade" }),
+    moderatorId: integer()
+      .notNull()
+      .references(() => moderators.id),
+    vote: appealOutcome(),
+    votedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.appealId, table.moderatorId] }),
+    index("appeal_panelists_moderator").on(table.moderatorId),
+  ],
+);
+
+/** What a removal vote decided. */
+export const removalOutcome = pgEnum("removal_outcome", ["removed", "kept"]);
+
+/**
+ * A vote among moderators on relieving one of them of their role, called
+ * by another moderator after one of their decisions was contested.
+ */
+export const removalVotes = pgTable(
+  "removal_votes",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    /** The moderator concerned. */
+    moderatorId: integer()
+      .notNull()
+      .references(() => moderators.id),
+    appealId: integer()
+      .notNull()
+      .references(() => appeals.id, { onDelete: "cascade" }),
+    calledById: integer()
+      .notNull()
+      .references(() => moderators.id),
+    /** Why it was called; public. */
+    reason: text().notNull(),
+    /** What the moderator concerned says before the vote; public. */
+    statement: text().notNull().default(""),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    closesAt: timestamp({ withTimezone: true }).notNull(),
+    outcome: removalOutcome(),
+    yesCount: integer(),
+    noCount: integer(),
+  },
+  (table) => [
+    uniqueIndex("removal_votes_one_open")
+      .on(table.moderatorId)
+      .where(sql`${table.outcome} is null`),
+  ],
+);
+
+/**
+ * Each moderator's vote in a removal vote. Only the counts are published;
+ * the rows stop anyone voting twice.
+ */
+export const removalBallots = pgTable(
+  "removal_ballots",
+  {
+    voteId: integer()
+      .notNull()
+      .references(() => removalVotes.id, { onDelete: "cascade" }),
+    moderatorId: integer()
+      .notNull()
+      .references(() => moderators.id),
+    yes: boolean().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.voteId, table.moderatorId] })],
+);

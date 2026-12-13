@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { isReportableRule, parseTarget, validateDecision } from "./moderation";
+import {
+  appealDecision,
+  isReportableRule,
+  parseTarget,
+  pickAtRandom,
+  removalDecision,
+  validateDecision,
+} from "./moderation";
 
 const rules = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -31,5 +38,28 @@ describe("moderation rules", () => {
     expect(validateDecision({ ...ok, reason: "x".repeat(501) })).toBe(
       "reasonLong",
     );
+  });
+});
+
+describe("appeals and removal votes", () => {
+  it("decides an appeal by majority of its panel", () => {
+    expect(appealDecision(["upheld", null, null])).toBeNull();
+    expect(appealDecision(["upheld", "reversed", null])).toBeNull();
+    expect(appealDecision(["reversed", "reversed", null])).toBe("reversed");
+    expect(appealDecision(["upheld"])).toBe("upheld");
+    expect(appealDecision([])).toBeNull();
+  });
+
+  it("removes with at least half yes and at least 3 voters", () => {
+    expect(removalDecision(15, 15)).toBe("removed");
+    expect(removalDecision(14, 16)).toBe("kept");
+    expect(removalDecision(2, 0)).toBe("kept");
+    expect(removalDecision(2, 1)).toBe("removed");
+  });
+
+  it("picks a panel at random, without repeats", () => {
+    const picked = pickAtRandom([1, 2, 3, 4, 5], 3);
+    expect(new Set(picked).size).toBe(3);
+    expect(pickAtRandom([1, 2], 3)).toHaveLength(2);
   });
 });

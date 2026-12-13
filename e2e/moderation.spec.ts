@@ -102,4 +102,26 @@ test("people report content, a moderator removes it, the log says why", async ({
   await expect(entry.getByRole("link", { name: title })).toBeVisible();
   await expect(page.getByRole("main")).not.toContainText(rude);
   await expectNoAccessibilityProblemsInBothThemes(page);
+
+  // The author contests the decision before a panel of moderators.
+  await entry.getByRole("link", { name: /^Détails et contestation/ }).click();
+  await expect(page).toHaveTitle(/^Décision de modération n°/);
+  await expect(page.getByRole("main")).toContainText(
+    "Cette décision n’a pas été contestée.",
+  );
+  await page
+    .getByLabel("Pourquoi contestez-vous cette décision ?")
+    .fill("Je critiquais une position, pas des personnes.");
+  await page.getByRole("button", { name: "Contester la décision" }).click();
+  await expect(page.getByRole("main")).toContainText(
+    /Contestée le .* examine la décision/,
+  );
+  await expect(
+    page.getByRole("button", { name: "Contester la décision" }),
+  ).toHaveCount(0);
+  await expectNoAccessibilityProblemsInBothThemes(page);
+  await page.goto("/moderation/log");
+  await expect(
+    page.getByRole("listitem").filter({ hasText: reason }),
+  ).toContainText("Contestée");
 });
