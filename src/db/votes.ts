@@ -1,4 +1,4 @@
-import { and, count, eq, isNotNull, sql } from "drizzle-orm";
+import { and, count, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import {
@@ -62,6 +62,7 @@ async function getVoteWindow(
       areaId: proposals.areaId,
       endsAt: proposals.endsAt,
       qualifiedAt: subtexts.qualifiedAt,
+      subtextRemovedAt: subtexts.removedAt,
     })
     .from(proposals)
     .leftJoin(
@@ -76,6 +77,8 @@ async function getVoteWindow(
         : eq(proposals.id, subtexts.proposalId),
     );
   if (!row || row.status === "draft" || !row.endsAt) return null;
+  // A subtext removed by a moderator is no longer voted on.
+  if (target.kind === "subtext" && row.subtextRemovedAt) return null;
   const finalVote = finalVoteOpensAt(row.endsAt);
   const base = { areaId: row.areaId, proposalId: row.proposalId };
 
@@ -352,7 +355,11 @@ export async function getSubtextResults(
     .select({ id: subtexts.id, pointId: subtexts.pointId })
     .from(subtexts)
     .where(
-      and(eq(subtexts.proposalId, proposalId), isNotNull(subtexts.qualifiedAt)),
+      and(
+        eq(subtexts.proposalId, proposalId),
+        isNotNull(subtexts.qualifiedAt),
+        isNull(subtexts.removedAt),
+      ),
     );
   const tallies = await Promise.all(
     voted.map(async (subtext) => ({

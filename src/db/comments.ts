@@ -172,8 +172,10 @@ export async function setUpvoted(
 
 export type CommentView = {
   id: number;
-  /** Null once deleted. */
+  /** Null once deleted or removed. */
   body: string | null;
+  /** Whether a moderator removed it. */
+  removed: boolean;
   authorName: string;
   createdAt: Date;
   upvotes: number;
@@ -201,6 +203,7 @@ export async function listComments(
       parentId: comments.parentId,
       body: comments.body,
       deleted: sql<boolean>`${comments.deletedAt} is not null`,
+      removed: sql<boolean>`${comments.removedAt} is not null`,
       authorId: comments.authorId,
       authorName: user.name,
       createdAt: comments.createdAt,
@@ -220,11 +223,12 @@ export async function listComments(
 
   const view = (row: (typeof rows)[number]): CommentView => ({
     id: row.id,
-    body: row.deleted ? null : row.body,
-    authorName: row.deleted ? "" : row.authorName,
+    body: row.deleted || row.removed ? null : row.body,
+    removed: row.removed && !row.deleted,
+    authorName: row.deleted || row.removed ? "" : row.authorName,
     createdAt: row.createdAt,
     upvotes: row.upvotes,
-    mine: !row.deleted && row.authorId === viewerId,
+    mine: !row.deleted && !row.removed && row.authorId === viewerId,
     upvoted: row.upvoted,
   });
   const replies = rows
@@ -238,7 +242,10 @@ export async function listComments(
     .map((row) => ({
       ...view(row),
       replies: replies
-        .filter((reply) => reply.parentId === row.id && !reply.deleted)
+        .filter(
+          (reply) =>
+            reply.parentId === row.id && !reply.deleted && !reply.removed,
+        )
         .map(view),
     }))
     .filter((thread) => thread.body !== null || thread.replies.length > 0);

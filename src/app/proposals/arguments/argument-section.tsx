@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { argumentBlock, listArguments } from "@/db/arguments";
 import { ARGUMENT_SIDES } from "@/lib/arguments";
 import type { CommentTarget } from "@/lib/comments";
+import { ReportLink } from "@/app/report/report-link";
 import { getSession } from "@/lib/session";
 
 import {
@@ -127,7 +128,7 @@ export async function ArgumentSection({
                           </p>
                         )
                       )}
-                      {argument.mine && (
+                      {argument.mine ? (
                         <>
                           <SourcesForm
                             argumentId={argument.id}
@@ -135,6 +136,8 @@ export async function ArgumentSection({
                           />
                           <DeleteArgument argumentId={argument.id} />
                         </>
+                      ) : (
+                        <ReportLink kind="argument" id={argument.id} />
                       )}
                     </div>
                   </li>

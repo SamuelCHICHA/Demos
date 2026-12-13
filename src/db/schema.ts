@@ -151,6 +151,8 @@ export const proposals = pgTable(
     /** When it reached its co-signing threshold; it stays qualified after. */
     qualifiedAt: timestamp({ withTimezone: true }),
     endsAt: timestamp({ withTimezone: true }),
+    /** Set when a moderator removed it (see moderation_actions). */
+    removedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true })
       .notNull()
@@ -228,6 +230,8 @@ export const subtexts = pgTable(
     purpose: text().notNull(),
     /** When it reached its co-signing threshold; it stays qualified after. */
     qualifiedAt: timestamp({ withTimezone: true }),
+    /** Set when a moderator removed it (see moderation_actions). */
+    removedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -279,6 +283,8 @@ export const comments = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     /** Set when its author deleted it: the thread stays, the text goes. */
     deletedAt: timestamp({ withTimezone: true }),
+    /** Set when a moderator removed it (see moderation_actions). */
+    removedAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     index("comments_target").on(
@@ -341,6 +347,8 @@ export const proposalArguments = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     /** Set when its author deleted it. */
     deletedAt: timestamp({ withTimezone: true }),
+    /** Set when a moderator removed it (see moderation_actions). */
+    removedAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     index("arguments_target").on(table.proposalId, table.subtextId),
@@ -414,6 +422,8 @@ export const debateMessages = pgTable(
     imageHeight: integer(),
     /** What the image shows, for people who can't see it. */
     imageAlt: text(),
+    /** Set when a moderator removed it (see moderation_actions). */
+    removedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -521,4 +531,110 @@ export const voteResults = pgTable(
     breakdown: jsonb().$type<Breakdown>(),
   },
   (table) => [index("vote_results_proposal").on(table.proposalId)],
+);
+
+/**
+ * People who moderate an area: the content of proposals in that area or
+ * inside it. Task 22 adds signing up; until then they are added by hand
+ * (scripts/add-moderator.mts). Public pages name them only by number.
+ */
+export const moderators = pgTable(
+  "moderators",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    areaId: integer()
+      .notNull()
+      .references(() => areas.id),
+    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp({ withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("moderators_one_active")
+      .on(table.userId, table.areaId)
+      .where(sql`${table.endedAt} is null`),
+  ],
+);
+
+/** What can be reported and moderated. */
+export const moderationTarget = pgEnum("moderation_target", [
+  "proposal",
+  "subtext",
+  "comment",
+  "argument",
+  "debateMessage",
+]);
+
+/** What a moderator decided about reported content. */
+export const moderationDecision = pgEnum("moderation_decision", [
+  "removed",
+  "kept",
+]);
+
+/**
+ * A public moderation decision. Every one cites a rule of the rulebook and
+ * gives a reason, shown in the public log. The removed text itself is
+ * never shown there.
+ */
+export const moderationActions = pgTable(
+  "moderation_actions",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    moderatorId: integer()
+      .notNull()
+      .references(() => moderators.id),
+    targetKind: moderationTarget().notNull(),
+    targetId: integer().notNull(),
+    /** The proposal the content belongs to, for links and areas. */
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    decision: moderationDecision().notNull(),
+    ruleNumber: smallint()
+      .notNull()
+      .references(() => rulebookRules.number),
+    reason: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("moderation_actions_created").on(table.createdAt),
+    index("moderation_actions_target").on(table.targetKind, table.targetId),
+  ],
+);
+
+/**
+ * Someone reporting content for breaking a rule. Reports stay private; the
+ * decision that resolves them goes to the public log.
+ */
+export const reports = pgTable(
+  "reports",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    targetKind: moderationTarget().notNull(),
+    targetId: integer().notNull(),
+    proposalId: integer()
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    reporterId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    ruleNumber: smallint()
+      .notNull()
+      .references(() => rulebookRules.number),
+    /** What the reporter adds, for moderators only. */
+    details: text().notNull().default(""),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** The decision that settled it, once a moderator decided. */
+    actionId: integer().references(() => moderationActions.id),
+  },
+  (table) => [
+    uniqueIndex("reports_one_open")
+      .on(table.targetKind, table.targetId, table.reporterId)
+      .where(sql`${table.actionId} is null`),
+    index("reports_open")
+      .on(table.proposalId)
+      .where(sql`${table.actionId} is null`),
+  ],
 );

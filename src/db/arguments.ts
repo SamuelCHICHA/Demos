@@ -169,7 +169,13 @@ export async function listArguments(
     })
     .from(proposalArguments)
     .innerJoin(user, eq(user.id, proposalArguments.authorId))
-    .where(and(sameTarget(target), isNull(proposalArguments.deletedAt)))
+    .where(
+      and(
+        sameTarget(target),
+        isNull(proposalArguments.deletedAt),
+        isNull(proposalArguments.removedAt),
+      ),
+    )
     .orderBy(
       desc(upvotes),
       asc(proposalArguments.createdAt),

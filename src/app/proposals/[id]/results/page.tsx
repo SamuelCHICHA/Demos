@@ -63,7 +63,7 @@ function TableRegion({
 
 async function Results({ params }: { params: Params }) {
   const proposal = await load(params);
-  if (!proposal) notFound();
+  if (!proposal || proposal.removedAt) notFound();
   const [results, t, tVotes, format] = await Promise.all([
     getCachedResults(proposal.id),
     getTranslations("Results"),

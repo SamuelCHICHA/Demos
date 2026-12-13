@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, like, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, like, ne, sql, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import type { ProposalCategory } from "../lib/proposal-categories";
@@ -187,6 +187,7 @@ const proposalColumns = {
   areaName: areas.name,
   areaLevel: areas.level,
   areaCode: areas.code,
+  removedAt: proposals.removedAt,
 };
 
 /** A published proposal, which anyone can read. */
@@ -241,6 +242,7 @@ function feedFilters({
     .slice(0, 8);
   return [
     stage ? eq(proposals.status, stage) : ne(proposals.status, "draft"),
+    isNull(proposals.removedAt),
     category ? eq(proposals.category, category) : undefined,
     ...words.map((word) => like(proposals.searchText, `%${escapeLike(word)}%`)),
   ];

@@ -13,7 +13,8 @@
     "footer": {
       "pilot": "Pilote à Paris. Les votes sont consultatifs et secrets.",
       "codeLicence": "Code sous licence AGPL-3.0",
-      "textLicence": "Textes des citoyens sous licence CC BY-SA 4.0"
+      "textLicence": "Textes des citoyens sous licence CC BY-SA 4.0",
+      "moderationLog": "Journal de modération"
     }
   },
   "HomePage": {
@@ -479,7 +480,8 @@
       "own": "Vous ne pouvez pas trouver utile votre propre commentaire.",
       "tooMany": "Vous avez beaucoup participé en peu de temps. Réessayez dans une heure.",
       "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
-    }
+    },
+    "removed": "Ce commentaire a été retiré par la modération."
   },
   "Arguments": {
     "title": "Arguments",
@@ -795,5 +797,98 @@
         "beaten": "Battu"
       }
     }
+  },
+  "Moderation": {
+    "report": "Signaler",
+    "what": {
+      "proposal": "cette proposition",
+      "subtext": "cet amendement",
+      "comment": "ce commentaire",
+      "argument": "cet argument",
+      "debateMessage": "ce message"
+    },
+    "kinds": {
+      "proposal": "Proposition",
+      "subtext": "Amendement",
+      "comment": "Commentaire",
+      "argument": "Argument",
+      "debateMessage": "Message de débat"
+    },
+    "reportTitle": "Signaler un contenu",
+    "reportIntro": "Signalez un contenu qui enfreint une règle de la communauté. Votre signalement reste privé : les modérateurs voient la règle et vos précisions, pas votre nom. Leur décision est publiée dans le journal de modération.",
+    "reportContent": "Contenu signalé",
+    "reportContext": "Voir dans son contexte",
+    "reportRule": "Quelle règle ce contenu enfreint-il ?",
+    "rulesLink": "Lire les règles",
+    "sourceRuleNote": "Une affirmation sans source n’est pas retirée : répondez-y plutôt avec un argument sourcé.",
+    "reportDetails": "Précisions (facultatif)",
+    "reportDetailsHint": "Ce qui pose problème, en quelques mots. 500 caractères au maximum.",
+    "reportSubmit": "Envoyer le signalement",
+    "reportSent": "Merci, votre signalement est transmis aux modérateurs.",
+    "backToContent": "Retour au contenu",
+    "reportNotFound": "Ce contenu n’existe pas ou plus.",
+    "reportBlocked": {
+      "signedOut": "Connectez-vous pour signaler un contenu.",
+      "signedOutLink": "Se connecter",
+      "phone": "Confirmez votre numéro de téléphone pour signaler un contenu.",
+      "phoneLink": "Confirmer mon numéro de téléphone"
+    },
+    "reportErrors": {
+      "signedOut": "Connectez-vous pour signaler un contenu.",
+      "phone": "Confirmez votre numéro de téléphone pour signaler un contenu.",
+      "notFound": "Ce contenu n’existe pas ou plus.",
+      "removed": "Ce contenu a déjà été retiré.",
+      "own": "Vous ne pouvez pas signaler votre propre contenu : vous pouvez le supprimer.",
+      "rule": "Choisissez la règle enfreinte.",
+      "details": "Les précisions ne doivent pas dépasser 500 caractères.",
+      "already": "Vous avez déjà signalé ce contenu. Les modérateurs vont l’examiner.",
+      "tooMany": "Vous avez envoyé beaucoup de signalements. Réessayez dans une heure.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    },
+    "queueTitle": "Signalements à traiter",
+    "queueIntro": "Retirez un contenu seulement s’il enfreint une règle. Chaque décision cite une règle et une raison, publiées dans le journal de modération. Vos propres contenus sont laissés aux autres modérateurs.",
+    "queueEmpty": "Aucun signalement à traiter. Merci !",
+    "notModerator": "Cette page est réservée aux modérateurs.",
+    "queueOn": "{kind} sur {proposal}",
+    "queueReported": "Signalé le {date, date, long}",
+    "queueRules": "Règles citées",
+    "queueRuleCount": "Règle {number} : {title} ({count, plural, one {# signalement} other {# signalements}})",
+    "queueDetails": "Précisions des signalements",
+    "decision": "Décision",
+    "decisions": {
+      "removed": "Retirer le contenu",
+      "kept": "Garder le contenu"
+    },
+    "decisionRule": "Règle appliquée",
+    "decisionRuleChoose": "Choisir une règle",
+    "decisionReason": "Raison, publiée dans le journal",
+    "decisionReasonHint": "De 10 à 500 caractères. Ne recopiez pas le contenu retiré.",
+    "decisionSubmit": "Enregistrer la décision",
+    "decisionErrors": {
+      "decision": "Choisissez de retirer ou de garder le contenu.",
+      "rule": "Choisissez la règle appliquée.",
+      "reasonShort": "Expliquez la décision en au moins 10 caractères.",
+      "reasonLong": "La raison ne doit pas dépasser 500 caractères.",
+      "notFound": "Un autre modérateur a déjà traité ce signalement.",
+      "notModerator": "Vous ne modérez pas ce territoire.",
+      "own": "Vous ne pouvez pas modérer votre propre contenu.",
+      "unexpected": "Une erreur est survenue. Réessayez dans quelques instants."
+    },
+    "logTitle": "Journal de modération",
+    "logIntro": "Chaque décision de modération est publiée ici, avec la règle appliquée et sa raison. Le contenu retiré n’est jamais republié. Les modérateurs sont désignés par un numéro.",
+    "logEmpty": "Aucune décision pour l’instant.",
+    "logEntryTitle": "{kind} sur ",
+    "logDecision": {
+      "removed": "Retiré",
+      "kept": "Gardé"
+    },
+    "logRule": "Règle {number} : {title}",
+    "logModerator": "Modérateur n°{number}",
+    "logOlder": "Décisions plus anciennes",
+    "logQueueLink": "Signalements à traiter",
+    "removedProposalTitle": "Proposition retirée",
+    "removedProposal": "Cette proposition a été retirée par la modération, en application de la règle {number}.",
+    "removedSubtext": "Cet amendement a été retiré par la modération, en application de la règle {number}.",
+    "removedLogLink": "Voir le journal de modération"
   }
 }

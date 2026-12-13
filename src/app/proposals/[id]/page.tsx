@@ -7,6 +7,8 @@ import { type ReactNode, Suspense } from "react";
 import { finalVoteOpensAt } from "@/lib/lifecycle";
 import { getDraftPreview } from "@/db/proposals";
 import { getSession } from "@/lib/session";
+import { RemovedNotice } from "@/app/moderation/removed-notice";
+import { ReportLink } from "@/app/report/report-link";
 
 import { getCachedProposal } from "../cached";
 import { ArgumentSection } from "../arguments/argument-section";
@@ -30,6 +32,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const id = parseId((await params).id);
   const proposal = id === null ? null : await getCachedProposal(id);
+  if (proposal?.removedAt) {
+    const tModeration = await getTranslations("Moderation");
+    return {
+      title: tModeration("removedProposalTitle"),
+      robots: { index: false },
+    };
+  }
   if (!proposal) {
     // A draft preview, or nothing: keep it out of search engines.
     const t = await getTranslations("ProposalPage");
@@ -137,6 +146,7 @@ async function ProposalView({
         </dl>
       </section>
 
+      {cosigning && <ReportLink kind="proposal" id={proposal.id} />}
       {cosigning}
 
       <section aria-labelledby="titre-objectif" className="flex flex-col gap-2">
@@ -171,6 +181,9 @@ async function ProposalOrPreview({ params }: { params: Params }) {
   if (id === null) notFound();
 
   const proposal = await getCachedProposal(id);
+  if (proposal?.removedAt) {
+    return <RemovedNotice kind="proposal" id={proposal.id} />;
+  }
   if (proposal) {
     return (
       <ProposalView

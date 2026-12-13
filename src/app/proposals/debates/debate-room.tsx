@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 
+import { ReportLink } from "@/app/report/report-link";
 import { Button } from "@/components/ui/button";
 import {
   DEBATE_LIMITS,
@@ -38,7 +39,10 @@ function Message({ message }: { message: DebateMessage }) {
   const format = useFormatter();
   const author = message.authorName || t("anonymous");
   return (
-    <li className="flex flex-col gap-1 border-b border-current/15 py-3 last:border-b-0">
+    <li
+      id={`message-${message.id}`}
+      className="flex flex-col gap-1 border-b border-current/15 py-3 last:border-b-0"
+    >
       <p className="text-sm">
         <span className="font-semibold">{author}</span>{" "}
         <time dateTime={message.createdAt} className="text-muted">
@@ -64,6 +68,9 @@ function Message({ message }: { message: DebateMessage }) {
           className="h-auto max-h-96 w-auto max-w-full self-start rounded-md"
         />
       )}
+      <div>
+        <ReportLink kind="debateMessage" id={message.id} />
+      </div>
     </li>
   );
 }
