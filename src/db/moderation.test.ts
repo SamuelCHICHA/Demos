@@ -15,7 +15,7 @@ import {
 } from "./moderation";
 import { publishDraft, saveDraft } from "./proposals";
 import { comments, proposals, reports, user } from "./schema";
-import { seedAreas } from "./seed";
+import { seedAreas, seedRulebook } from "./seed";
 
 describe.skipIf(!process.env.DATABASE_URL)("moderation", () => {
   const [author, ana, ben, moderator, lyonModerator] = Array.from(
@@ -27,6 +27,8 @@ describe.skipIf(!process.env.DATABASE_URL)("moderation", () => {
   let commentId = 0;
 
   beforeAll(async () => {
+    // A fresh database, as in CI, has no rulebook until it is seeded.
+    await seedRulebook();
     await seedAreas();
     await db.insert(user).values(
       people.map((id) => ({
