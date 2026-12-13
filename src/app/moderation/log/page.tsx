@@ -4,11 +4,43 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { LOG_PAGE_SIZE, isModerator, listLog } from "@/db/moderation";
+import { appealOutcomes, listRemovalVotes } from "@/db/moderators";
 import { getSession } from "@/lib/session";
+
+import { RemovalVoteEntry } from "../removal-vote-entry";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Moderation");
   return { title: t("logTitle"), description: t("logIntro") };
+}
+
+async function RemovalVotes() {
+  const [votes, t] = await Promise.all([
+    listRemovalVotes(),
+    getTranslations("Moderation"),
+  ]);
+  return (
+    <section
+      aria-labelledby="titre-revocations"
+      className="flex flex-col gap-4"
+    >
+      <h2 id="titre-revocations" className="text-2xl font-semibold">
+        {t("removalTitle")}
+      </h2>
+      <p className="text-pretty">{t("removalIntro")}</p>
+      {votes.length === 0 ? (
+        <p>{t("removalNone")}</p>
+      ) : (
+        <ol className="flex flex-col gap-4">
+          {votes.map((vote) => (
+            <li key={vote.id}>
+              <RemovalVoteEntry vote={vote} linkDecision />
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
 }
 
 async function QueueLink() {
@@ -41,6 +73,7 @@ async function Log({
     getFormatter(),
   ]);
   if (entries.length === 0) return <p>{t("logEmpty")}</p>;
+  const appeals = await appealOutcomes(entries.map((entry) => entry.id));
   const last = entries.at(-1)!;
   return (
     <>
@@ -77,6 +110,21 @@ async function Log({
               })}
             </p>
             <p className="text-pretty whitespace-pre-line">{entry.reason}</p>
+            {appeals.has(entry.id) && (
+              <p className="self-start rounded-sm border border-current px-2 py-0.5 text-sm font-medium">
+                {t(`appealStatus.${appeals.get(entry.id)!}`)}
+              </p>
+            )}
+            <Link
+              href={`/moderation/decisions/${entry.id}`}
+              className="inline-flex min-h-11 items-center self-start text-sm underline underline-offset-4"
+            >
+              {t("decisionDetails")}
+              <span className="sr-only">
+                {" "}
+                {t("decisionTitle", { id: entry.id })}
+              </span>
+            </Link>
           </li>
         ))}
       </ol>
@@ -103,8 +151,25 @@ export default async function ModerationLogPage({
       <Suspense>
         <QueueLink />
       </Suspense>
+      <Link
+        href="/moderation/apply"
+        className="self-start underline underline-offset-4"
+      >
+        {t("applyLink")}
+      </Link>
+      <section
+        aria-labelledby="titre-decisions"
+        className="flex flex-col gap-4"
+      >
+        <h2 id="titre-decisions" className="text-2xl font-semibold">
+          {t("logDecisions")}
+        </h2>
+        <Suspense>
+          <Log searchParams={searchParams} />
+        </Suspense>
+      </section>
       <Suspense>
-        <Log searchParams={searchParams} />
+        <RemovalVotes />
       </Suspense>
     </div>
   );

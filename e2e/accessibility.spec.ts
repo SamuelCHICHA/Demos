@@ -5,6 +5,7 @@ const pages = [
   { name: "home", path: "/" },
   { name: "rules", path: "/rules" },
   { name: "moderation log", path: "/moderation/log" },
+  { name: "moderator sign-up", path: "/moderation/apply" },
   { name: "sign-in", path: "/sign-in" },
   { name: "not found", path: "/cette-page-n-existe-pas" },
 ];
