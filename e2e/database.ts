@@ -77,3 +77,21 @@ export async function endFinalVote(proposalId: number) {
     await sql.end();
   }
 }
+
+/**
+ * Makes the account with this email a moderator of an area, given as
+ * "commune:75056", as the add-moderator script does.
+ */
+export async function makeModerator(email: string, areaKey: string) {
+  const [level, code] = areaKey.split(":");
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  try {
+    await sql`
+      insert into moderators (user_id, area_id)
+      select u.id, a.id from "user" u, areas a
+      where u.email = ${email.toLowerCase()}
+        and a.level::text = ${level!} and a.code = ${code!}`;
+  } finally {
+    await sql.end();
+  }
+}

@@ -5,6 +5,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getSubtext } from "@/db/subtexts";
+import { RemovedNotice } from "@/app/moderation/removed-notice";
+import { ReportLink } from "@/app/report/report-link";
 
 import { ArgumentSection } from "../../../arguments/argument-section";
 import { CommentSection } from "../../../comments/comment-section";
@@ -55,6 +57,15 @@ async function SubtextView({ params }: { params: Params }) {
     getTranslations("ProposalPage"),
     getFormatter(),
   ]);
+  if (subtext.removedAt) {
+    return (
+      <RemovedNotice
+        kind="subtext"
+        id={subtext.id}
+        backHref={`/proposals/${subtext.proposalId}`}
+      />
+    );
+  }
 
   return (
     <article aria-labelledby="titre-amendement" className="flex flex-col gap-8">
@@ -93,6 +104,7 @@ async function SubtextView({ params }: { params: Params }) {
       <blockquote className="border-l-4 border-current/40 pl-4 text-lg text-pretty whitespace-pre-line">
         {subtext.body}
       </blockquote>
+      <ReportLink kind="subtext" id={subtext.id} />
 
       <Suspense fallback={<CosigningSkeleton />}>
         <Cosigning

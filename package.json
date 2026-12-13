@@ -26,7 +26,8 @@
     "db:seed": "tsx --env-file-if-exists=.env src/db/seed-cli.ts",
     "db:studio": "drizzle-kit studio",
     "test:e2e": "playwright test",
-    "ballots:generate": "drizzle-kit generate --config drizzle-ballots.config.ts"
+    "ballots:generate": "drizzle-kit generate --config drizzle-ballots.config.ts",
+    "moderator:add": "tsx --env-file-if-exists=.env scripts/add-moderator.mts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",

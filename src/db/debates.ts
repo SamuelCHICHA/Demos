@@ -240,6 +240,7 @@ export async function listMessages(
     .where(
       and(
         eq(debateMessages.debateId, debateId),
+        isNull(debateMessages.removedAt),
         after === undefined ? undefined : gt(debateMessages.id, after),
       ),
     )

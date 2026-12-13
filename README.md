@@ -80,6 +80,7 @@ Votes are kept apart, in the ballot box's own database: see
 | `pnpm db:migrate`       | Applies pending migrations, ballot box included  |
 | `pnpm db:seed`          | Fills the database with the data it needs        |
 | `pnpm db:studio`        | Opens Drizzle Studio to browse the data          |
+| `pnpm moderator:add`    | Makes someone a moderator: `<email> region:11`   |
 | `pnpm check`            | Runs lint, type, format checks and tests at once |
 
 ## Contributing

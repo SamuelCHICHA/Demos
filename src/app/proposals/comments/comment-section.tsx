@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { type CommentView, commentBlock, listComments } from "@/db/comments";
 import type { CommentTarget } from "@/lib/comments";
+import { ReportLink } from "@/app/report/report-link";
 import { getSession } from "@/lib/session";
 
 import { CommentForm, DeleteComment, UpvoteButton } from "./comment-forms";
@@ -40,7 +41,11 @@ export async function CommentSection({
   function Comment({ comment }: { comment: CommentView }) {
     const author = comment.authorName || tPage("anonymousAuthor");
     if (comment.body === null) {
-      return <p className="text-muted italic">{t("deleted")}</p>;
+      return (
+        <p className="text-muted italic">
+          {comment.removed ? t("removed") : t("deleted")}
+        </p>
+      );
     }
     return (
       <>
@@ -68,7 +73,11 @@ export async function CommentSection({
               </p>
             )
           )}
-          {comment.mine && <DeleteComment commentId={comment.id} />}
+          {comment.mine ? (
+            <DeleteComment commentId={comment.id} />
+          ) : (
+            <ReportLink kind="comment" id={comment.id} />
+          )}
         </div>
       </>
     );

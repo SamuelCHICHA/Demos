@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql, isNull } from "drizzle-orm";
 
 import type { SubtextInput } from "@/lib/subtext";
 
@@ -121,7 +121,9 @@ export async function listPoints(proposalId: number) {
       })
       .from(subtexts)
       .innerJoin(user, eq(user.id, subtexts.authorId))
-      .where(eq(subtexts.proposalId, proposalId))
+      .where(
+        and(eq(subtexts.proposalId, proposalId), isNull(subtexts.removedAt)),
+      )
       // Most co-signed first, then oldest first: never by author.
       .orderBy(desc(cosigners), asc(subtexts.createdAt), asc(subtexts.id)),
   ]);
@@ -143,6 +145,7 @@ export async function getSubtext(proposalId: number, id: number) {
       pointTitle: proposalPoints.title,
       proposalId: proposals.id,
       proposalTitle: proposals.title,
+      removedAt: subtexts.removedAt,
     })
     .from(subtexts)
     .innerJoin(user, eq(user.id, subtexts.authorId))
